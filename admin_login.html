@@ -3,81 +3,231 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Login – ScholarSeek</title>
+  <title>Admin login – ScholarSeek</title>
+  <meta name="description" content="Sign in to the ScholarSeek admin dashboard." />
+  <meta name="theme-color" content="#0B1220" />
+  <meta name="robots" content="noindex" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --blue:#2563EB; --blue-dark:#1d4ed8; --blue-light:#DBEAFE; --text:#111827; --muted:#6B7280; --border:#E5E7EB; --red:#DC2626; }
-    body { font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; background: linear-gradient(145deg, #C7DDFF 0%, #EFF6FF 60%, #D9ECFF 100%); padding: 24px; }
-    .card { background:#fff; padding:40px; border-radius:16px; box-shadow:0 4px 24px rgba(0,0,0,.08); width:100%; max-width:420px; }
-    .logo { font-weight:800; letter-spacing:-0.5px; text-align:center; margin-bottom:6px; color:var(--text); text-decoration:none; display:block; }
-    .logo span { color: var(--blue); }
-    .badge { display:block; width:max-content; margin:0 auto 22px; font-size:.7rem; font-weight:700; padding:3px 12px; border-radius:50px; background:var(--blue-light); color:var(--blue-dark); letter-spacing:.04em; text-transform:uppercase; }
-    h1 { font-size:1.6rem; font-weight:800; color:var(--text); text-align:center; margin-bottom:24px; }
-    .field { margin-bottom:16px; }
-    .field label { display:block; font-size:.8rem; font-weight:600; margin-bottom:6px; color:var(--text); }
-    .field input { width:100%; padding:12px; border:1.5px solid var(--border); border-radius:8px; font:inherit; font-size:.9rem; outline:none; }
-    .field input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
-    .btn { width:100%; padding:14px; background:var(--blue); color:#fff; border:none; border-radius:50px; font:inherit; font-size:.95rem; font-weight:700; cursor:pointer; margin-top:6px; }
-    .btn:hover { background:var(--blue-dark); }
-    .btn:disabled { opacity:.6; cursor:default; }
-    #error { color:var(--red); font-size:.85rem; margin-top:12px; min-height:1.2em; text-align:center; }
-    .footer-text { margin-top:18px; text-align:center; font-size:.85rem; color:var(--muted); }
-    .footer-text a { color:var(--blue); text-decoration:none; font-weight:700; }
+    /* ScholarSeek · Admin login. Motion: the two panels enter once on load; every control answers the pointer. */
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --ink:#0B1220; --text:#1A2233; --muted:#5B6478; --faint:#8A93A6; --line:#E3E7EF; --line-2:#EEF1F6;
+      --brand:#2563EB; --brand-ink:#1D4ED8; --brand-tint:#EEF3FF; --brand-ring:rgba(37,99,235,.16);
+      --green:#15803D; --green-tint:#E8F7EE; --amber:#B45309; --amber-tint:#FEF4E2; --red:#DC2626; --red-tint:#FDECEC;
+      --ease:cubic-bezier(.2,.8,.2,1); --ease-enter:cubic-bezier(.22,1,.36,1);
+      --m-in:150ms; --m-out:120ms; --m-press:90ms;
+    }
+    [hidden] { display:none !important; }
+    html, body { height:100%; }
+    body { font-family:'Inter',system-ui,sans-serif; color:var(--text); background:#fff; -webkit-font-smoothing:antialiased; font-feature-settings:'cv11','ss01'; }
+    a { color:var(--brand); }
+    button, input { font:inherit; color:inherit; }
+    :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+
+    .split { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); min-height:100vh; }
+
+    /* left: what the console is for */
+    .brand { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:48px; padding:40px 56px 44px; background:
+      radial-gradient(700px 420px at 100% 0%, rgba(37,99,235,.38), transparent 60%),
+      radial-gradient(600px 400px at 0% 110%, rgba(14,165,233,.16), transparent 60%), var(--ink); color:#E6EAF2; }
+    .brand::before { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+      background-image:linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size:56px 56px; -webkit-mask-image:radial-gradient(ellipse 80% 70% at 70% 20%, #000 10%, transparent 75%); mask-image:radial-gradient(ellipse 80% 70% at 70% 20%, #000 10%, transparent 75%); }
+    .logo { display:inline-flex; align-items:center; gap:10px; text-decoration:none; font-weight:800; font-size:1.08rem; letter-spacing:-.4px; color:#fff; width:max-content; }
+    .logo svg { width:30px; height:30px; }
+    .logo span span { color:#7DA6FF; }
+    .brand-copy { max-width:30rem; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; margin-bottom:18px; font-size:.75rem; font-weight:600; color:#A9C1FF; }
+    .eyebrow i { width:6px; height:6px; border-radius:50%; background:#7DA6FF; box-shadow:0 0 0 4px rgba(125,166,255,.2); }
+    .brand h2 { font-family:'Inter Tight','Inter',sans-serif; font-size:clamp(2rem, 3.4vw, 2.9rem); font-weight:600; letter-spacing:-.035em; line-height:1.04; color:#fff; text-wrap:balance; }
+    .brand p.lead { margin-top:16px; color:#A7B0C2; font-size:1rem; line-height:1.6; }
+    .jobs { list-style:none; display:grid; gap:10px; margin-top:32px; }
+    .jobs li { display:flex; align-items:center; gap:14px; padding:14px 16px; border:1px solid rgba(255,255,255,.08); border-radius:14px; background:rgba(255,255,255,.04); backdrop-filter:blur(6px); font-size:.92rem; color:#E6EAF2; }
+    .jobs .ic { flex:none; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:rgba(125,166,255,.14); color:#A9C1FF; }
+    .jobs .ic svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    .jobs small { display:block; margin-top:2px; color:#8D97AB; font-size:.78rem; }
+    .brand-foot { color:#7C869B; font-size:.8rem; }
+    .brand-foot a { color:#A9C1FF; text-decoration:none; font-weight:600; }
+    .brand-foot a:hover { text-decoration:underline; text-underline-offset:3px; }
+
+    /* right: the form */
+    .side { display:flex; flex-direction:column; justify-content:center; padding:40px 24px; background:#fff; }
+    .box { width:100%; max-width:380px; margin:0 auto; }
+    .box h1 { font-family:'Inter Tight','Inter',sans-serif; font-size:1.9rem; font-weight:600; letter-spacing:-.03em; color:var(--ink); }
+    .box .sub { margin-top:8px; color:var(--muted); font-size:.94rem; line-height:1.55; }
+    .session { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:22px; padding:12px 14px; border-radius:12px; background:var(--brand-tint); color:var(--brand-ink); font-size:.86rem; animation:pop-in 220ms var(--ease-enter); }
+    .session a { font-weight:700; text-decoration:none; white-space:nowrap; }
+    form { margin-top:28px; }
+    .field { margin-bottom:18px; }
+    .field label { display:flex; justify-content:space-between; margin-bottom:7px; font-size:.82rem; font-weight:600; color:var(--ink); }
+    .input { position:relative; }
+    .input > svg { position:absolute; left:14px; top:50%; width:18px; height:18px; transform:translateY(-50%); fill:none; stroke:var(--faint); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; transition:stroke var(--m-in) var(--ease); }
+    .input:focus-within > svg { stroke:var(--brand); }
+    .input input { width:100%; height:48px; padding:0 14px 0 44px; border:1px solid var(--line); border-radius:12px; background:#fff; font-size:.95rem; color:var(--ink); outline:none; transition:border-color 140ms var(--ease), box-shadow 140ms var(--ease); }
+    .input input::placeholder { color:var(--faint); }
+    .input input:hover { border-color:#CBD3E1; }
+    .input input:focus { border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-ring); }
+    .input input[aria-invalid="true"] { border-color:#E99A9A; }
+    .input input[aria-invalid="true"]:focus { box-shadow:0 0 0 3px rgba(220,38,38,.14); border-color:var(--red); }
+    .input.pw input { padding-right:52px; }
+    .eye { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:38px; height:38px; display:flex; align-items:center; justify-content:center; border:none; border-radius:9px; background:none; color:var(--faint); cursor:pointer; transition:background-color var(--m-in) var(--ease), color var(--m-in) var(--ease); }
+    .eye:hover { background:#F3F5F9; color:var(--ink); }
+    .eye svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .caps { display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:3px 9px; border-radius:6px; background:var(--amber-tint); color:var(--amber); font-size:.74rem; font-weight:600; animation:pop-in 200ms var(--ease-enter); }
+
+    .btn { position:relative; display:flex; align-items:center; justify-content:center; gap:10px; width:100%; height:50px; margin-top:8px; border:none; border-radius:12px; background:var(--brand); color:#fff; font-size:.96rem; font-weight:600; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(29,78,216,.3);
+      transition:background-color var(--m-out) var(--ease), transform var(--m-out) var(--ease), box-shadow var(--m-out) var(--ease); }
+    .btn svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transition:transform var(--m-out) var(--ease); }
+    @media (hover:hover) and (pointer:fine) {
+      .btn:hover:not(:disabled) { background:#1E55D6; transform:translateY(-1px); transition-duration:var(--m-in); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 8px 20px -6px rgba(37,99,235,.5); }
+      .btn:hover:not(:disabled) svg { transform:translateX(3px); transition-duration:var(--m-in); }
+    }
+    .btn:active:not(:disabled) { transform:translateY(1px) scale(.985); transition-duration:var(--m-press); }
+    .btn:disabled { cursor:default; }
+    .btn .spin { display:none; width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; animation:spin 800ms linear infinite; }
+    .btn.busy .spin { display:block; }
+    .btn.busy svg { display:none; }
+    .btn.done { background:var(--green); }
+
+    #error { display:flex; align-items:flex-start; gap:8px; margin-top:14px; padding:10px 12px; border-radius:10px; background:var(--red-tint); color:var(--red); font-size:.86rem; font-weight:500; line-height:1.45; animation:pop-in 220ms var(--ease-enter); }
+    #error:empty { display:none; }
+    .alt { margin-top:26px; padding-top:20px; border-top:1px solid var(--line-2); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; color:var(--muted); font-size:.86rem; }
+    .alt a { font-weight:600; text-decoration:none; }
+    .alt a:hover { text-decoration:underline; text-underline-offset:3px; }
+
+    @keyframes pop-in { from { opacity:0; transform:translateY(-4px) scale(.98); } }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @keyframes fade-up { from { opacity:0; transform:translateY(12px); } }
+    html.ss-enter [data-e] { opacity:0; }
+    html.ss-go [data-e] { opacity:1; animation:fade-up 600ms var(--ease-enter) backwards; animation-delay:var(--d, 0ms); }
+
+    @media (max-width:900px) {
+      .split { grid-template-columns:minmax(0,1fr); }
+      .brand { padding:28px 24px 30px; gap:28px; }
+      .brand h2 { font-size:1.7rem; }
+      .jobs, .brand-foot { display:none; }
+      .side { justify-content:flex-start; padding:36px 20px 56px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:1ms !important; animation-delay:0ms !important; transition-duration:1ms !important; }
+      .btn .spin { animation:none !important; }
+    }
   </style>
+  <script>
+    (function () {
+      var d = document.documentElement;
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      d.classList.add('ss-enter');
+      setTimeout(function () { if (!d.classList.contains('ss-go')) d.classList.remove('ss-enter'); }, 900);
+    })();
+  </script>
+  <script src="motion.js"></script>
 </head>
 <body>
-  <div class="card">
-    <a href="index.html" class="logo">Scholar<span>Seek</span></a>
-    <span class="badge">Admin</span>
-    <h1>Admin Login</h1>
+  <main class="split">
+    <section class="brand" aria-labelledby="brand-h">
+      <a href="index.html" class="logo" data-e style="--d:0ms"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="rgba(125,166,255,.14)" stroke="#7DA6FF" stroke-width="1.5"/><path d="M10 12L16 16M16 16L22 12M16 16V24" stroke="#A9C1FF" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="8" r="2.5" fill="#A9C1FF"/><circle cx="10" cy="12" r="2" fill="#A9C1FF"/><circle cx="22" cy="12" r="2" fill="#A9C1FF"/><circle cx="10" cy="20" r="2" fill="#A9C1FF"/><circle cx="22" cy="20" r="2" fill="#A9C1FF"/><circle cx="16" cy="24" r="2.5" fill="#A9C1FF"/></svg><span>Scholar<span>Seek</span></span></a>
+      <div class="brand-copy">
+        <p class="eyebrow" data-e style="--d:80ms"><i aria-hidden="true"></i>Admin console</p>
+        <h2 id="brand-h" data-e style="--d:140ms">Keep ScholarSeek accurate for every student.</h2>
+        <p class="lead" data-e style="--d:220ms">One place to check what students upload and to keep the catalogue up to date.</p>
+        <ul class="jobs">
+          <li data-e style="--d:320ms"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15l2 2 4-4"/></svg></span><span>Verify transcripts, IELTS and acceptance letters<small>Verified GPAs and scores drive the matches</small></span></li>
+          <li data-e style="--d:380ms"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/></svg></span><span>Add universities, programs and scholarships<small>One at a time, or in bulk from Excel</small></span></li>
+          <li data-e style="--d:440ms"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg></span><span>Answer reports from students and consultants<small>Set a status and write a reply they can read</small></span></li>
+        </ul>
+      </div>
+      <p class="brand-foot" data-e style="--d:500ms"><a href="index.html">← Back to ScholarSeek</a></p>
+    </section>
 
-    <div class="field">
-      <label for="email">Email</label>
-      <input id="email" type="email" placeholder="admin@scholarseek.id" autocomplete="email" />
-    </div>
-    <div class="field">
-      <label for="password">Password</label>
-      <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" />
-    </div>
+    <section class="side" aria-labelledby="login-h">
+      <div class="box">
+        <h1 id="login-h" data-e style="--d:120ms">Admin login</h1>
+        <p class="sub" data-e style="--d:200ms">Sign in with your admin account to open the dashboard.</p>
+        <div class="session" id="session" hidden><span id="session-text"></span><a href="admin.html">Open dashboard →</a></div>
 
-    <button class="btn" id="login-btn" type="button" onclick="handleAdminLogin()">Login as Admin</button>
-    <div id="error"></div>
-    <p class="footer-text">Not an admin? <a href="login.html">Student / consultant login</a></p>
-  </div>
+        <form id="login-form" novalidate data-e style="--d:280ms">
+          <div class="field">
+            <label for="email">Email</label>
+            <div class="input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input id="email" type="email" placeholder="admin@scholarseek.id" autocomplete="username" required aria-describedby="error" /></div>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input pw"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required aria-describedby="error" />
+              <button class="eye" type="button" id="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <span class="caps" id="caps" hidden>Caps Lock is on</span>
+          </div>
+          <button class="btn" id="login-btn" type="submit"><span class="spin" aria-hidden="true"></span><span id="btn-text">Log in as admin</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <div id="error" role="alert"></div>
+        </form>
+
+        <p class="alt" data-e style="--d:360ms"><span>Not an admin? <a href="login.html">Student login</a></span><a href="consultant_login.html">Consultant login</a></p>
+      </div>
+    </section>
+  </main>
 
   <script>
-    async function handleAdminLogin() {
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-      const errorBox = document.getElementById('error');
-      const btn = document.getElementById('login-btn');
-      errorBox.textContent = '';
+    const $ = (s) => document.querySelector(s);
+    requestAnimationFrame(() => { if (document.documentElement.classList.contains('ss-enter')) document.documentElement.classList.add('ss-go'); });
 
-      if (!email || !password) { errorBox.textContent = 'Please fill in all fields.'; return; }
-
-      btn.disabled = true;
-      const res = await fetch('/api/login', { method: 'POST', body: new URLSearchParams({ email, password }) })
-        .catch(() => null);
-      const data = res ? await res.json().catch(() => ({})) : {};
-      btn.disabled = false;
-
-      if (!data.ok) { errorBox.textContent = data.error || 'Cannot reach the server.'; return; }
-
-      // Only admin accounts may continue; anyone else is logged straight back out.
-      if (!data.user || data.user.role !== 'admin') {
-        await fetch('/api/logout', { method: 'POST', body: new URLSearchParams({}) }).catch(() => null);
-        errorBox.textContent = 'This account is not an admin account.';
-        return;
+    // Already signed in as an admin? Offer the dashboard instead of a second login.
+    fetch('/api/me').then((r) => r.json()).then((me) => {
+      if (me.loggedIn && me.user.role === 'admin') {
+        $('#session-text').textContent = 'You are signed in as ' + me.user.name + '.';
+        $('#session').hidden = false;
       }
-      window.location.href = 'admin.html';
-    }
+    }).catch(() => {});
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') handleAdminLogin();
-    });
+    // show / hide the password
+    const EYE = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+    const EYE_OFF = '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+    $('#eye').onclick = () => {
+      const pw = $('#password'), show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      $('#eye').setAttribute('aria-pressed', String(show));
+      $('#eye').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      $('#eye svg').innerHTML = show ? EYE_OFF : EYE;               // static icons only
+      pw.focus();
+    };
+    // warn when Caps Lock is on while typing the password
+    ['keydown', 'keyup'].forEach((ev) => $('#password').addEventListener(ev, (e) => {
+      if (e.getModifierState) $('#caps').hidden = !e.getModifierState('CapsLock');
+    }));
+    $('#password').addEventListener('blur', () => { $('#caps').hidden = true; });
+    ['#email', '#password'].forEach((id) => $(id).addEventListener('input', () => { $(id).removeAttribute('aria-invalid'); $('#error').textContent = ''; }));
+
+    function fail(msg, fields) {
+      const box = $('#error');
+      box.textContent = ''; void box.offsetWidth;                         // re-plays the pop-in even when the message is the same
+      box.textContent = msg;
+      fields.forEach((id) => $(id).setAttribute('aria-invalid', 'true'));
+      if (fields[0]) $(fields[0]).focus();
+    }
+    async function handleAdminLogin() {
+      const email = $('#email').value.trim();
+      const password = $('#password').value;
+      const btn = $('#login-btn');
+      $('#error').textContent = '';
+      const missing = [!email && '#email', !password && '#password'].filter(Boolean);
+      if (missing.length) return fail('Please fill in your email and password.', missing);
+      btn.disabled = true; btn.classList.add('busy'); $('#btn-text').textContent = 'Signing in…';
+      const res = await fetch('/api/admin/login', { method: 'POST', body: new URLSearchParams({ email, password }) }).catch(() => null);
+      const data = res ? await res.json().catch(() => ({})) : {};
+      btn.classList.remove('busy');
+      if (!data.ok) {
+        btn.disabled = false; $('#btn-text').textContent = 'Log in as admin';
+        return fail(data.error || 'Cannot reach the server. Is server.py running?', res && res.status === 401 ? ['#password'] : []);
+      }
+      btn.classList.add('done'); $('#btn-text').textContent = 'Signed in';
+      setTimeout(() => { window.location.href = 'admin.html'; }, 250);
+    }
+    $('#login-form').addEventListener('submit', (e) => { e.preventDefault(); handleAdminLogin(); });
   </script>
 </body>
 </html>

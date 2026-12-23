@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ScholarSeek – Degrees and Scholarships Abroad</title>
+  <meta name="description" content="Degrees and scholarships abroad on ScholarSeek: 32,083 programs in 17 countries with yearly costs, scholarships for your passport, deadlines and consultants." />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta property="og:title" content="ScholarSeek – Degrees and Scholarships Abroad" />
+  <meta property="og:description" content="Search programs, scholarships and yearly costs in 17 countries, then track deadlines and ask a consultant." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Home option C · Triptych hero (dealt), moment: iris-opens (dealt). Real figures only: catalogue counts from
+       /api/catalog-stats, reviews from /api/reviews/latest; the program rows in the UI frames are real records
+       from the catalogue (Computer Science, Master), copied on 15 Dec 2026. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      color-scheme: light;
+      --ink: #0B1220; --text: #1F2937; --muted: #556072; --faint: #687286; --line: #E4E8EF; --line-2: #F0F2F6;
+      --bg: #FFFFFF; --soft: #F4F6FA; --brand: #2563EB; --brand-ink: #1D4ED8; --brand-tint: #EDF2FF;
+      --green: #15803D; --green-tint: #E7F6EC; --amber: #B45309;
+      --sans: 'Inter', system-ui, sans-serif; --disp: 'Bricolage Grotesque', 'Inter', sans-serif; --mono: 'Geist Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(.2, .8, .2, 1); --ease-enter: cubic-bezier(.22, 1, .36, 1);
+      --wrap: 1200px; --gut: max(24px, env(safe-area-inset-left)); --r: 16px; --nav: 68px;
+    }
+    @media (pointer: fine) { html { overscroll-behavior: none; } }
+    html { scroll-padding-top: var(--nav); -webkit-text-size-adjust: 100%; }
+    body { font-family: var(--sans); color: var(--text); background: var(--bg); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    [hidden] { display: none !important; }
+    a { color: inherit; text-decoration: none; }
+    a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
+    h1, h2, h3 { color: var(--ink); text-wrap: balance; scroll-margin-top: var(--nav); letter-spacing: -.03em; }
+    p { text-wrap: pretty; }
+    .num { font-variant-numeric: tabular-nums; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: fixed; top: 10px; left: 10px; z-index: 200; padding: 10px 16px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 600; transform: translateY(-160%); transition: transform 160ms var(--ease); }
+    .skip:focus-visible { transform: none; }
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gut); }
+    .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+    /* buttons and links: step on hover, press on click, underline draws */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .95rem; white-space: nowrap; transition: transform 120ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease); }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 1px 2px rgba(29,78,216,.35); }
+    .btn svg { width: 16px; height: 16px; transition: transform 160ms var(--ease); }
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover { transform: translateY(-1px); border-color: #C8D1E2; }
+      .btn.primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); box-shadow: 0 10px 22px -10px rgba(37,99,235,.55); }
+      .btn:hover svg { transform: translateX(3px); }
+      .lift:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px rgba(11,18,32,.3); border-color: #CDD5E4; }
+      .ph:hover img { transform: scale(1.025); }
+    }
+    .btn:active { transform: translateY(1px) scale(.985); transition-duration: 80ms; }
+    .lift { transition: transform 160ms var(--ease), box-shadow 160ms var(--ease), border-color 160ms var(--ease); }
+    .ul { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 220ms var(--ease); }
+    .ul:hover, .ul:focus-visible { background-size: 100% 1.5px; }
+
+    /* ---------- nav (menu.js adds the menu button and, for students, Dashboard) ---------- */
+    .nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 20px; height: var(--nav); padding: 0 max(var(--gut), calc((100% - var(--wrap)) / 2 + 24px)); background: rgba(255,255,255,.88); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+    .logo { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 700; font-size: 1.05rem; letter-spacing: -.02em; color: var(--ink); }
+    .logo i { width: 26px; height: 26px; border-radius: 8px; background: var(--brand); display: grid; place-items: center; }
+    .logo i::after { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #fff; }
+    .logo b { color: var(--brand); font-weight: 700; }
+    .nav-links { display: flex; gap: 2px; list-style: none; margin-left: 8px; }
+    .nav-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--muted); font-size: .92rem; font-weight: 500; transition: color 150ms var(--ease), background-color 150ms var(--ease); }
+    .nav-links a:hover, .nav-links a.on { color: var(--ink); background: var(--line-2); }
+    .nav-links svg { width: 15px; height: 15px; flex: none; }
+    .nav-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .nav-actions .btn { min-height: 42px; padding: 0 16px; font-size: .9rem; }
+    .nav-user { font-size: .9rem; font-weight: 500; color: var(--muted); }
+    @media (max-width: 960px) { .nav-links span { display: none; } .nav-links a { padding: 0 10px; } }
+    @media (max-width: 720px) { .nav-links { display: none; } .nav-user { display: none; } }
+    @media (max-width: 480px) { .nav-actions a.btn:not(.primary) { display: none; } .nav-actions .btn { padding: 0 12px; } .nav { gap: 10px; } }
+
+    /* ---------- sections: one screen each ---------- */
+    main > section { min-height: calc(100svh - var(--nav)); display: flex; align-items: center; padding: 96px 0; }
+    main > section > .wrap, main > section > .pin, main > section > .panel { width: 100%; min-width: 0; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .84rem; font-weight: 600; color: var(--brand-ink); }
+    .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    h2 { font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 600; line-height: 1.05; max-width: 18ch; }
+    .lead { margin-top: 14px; color: var(--muted); font-size: 1.06rem; max-width: 52ch; }
+    .split { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: center; }
+    .split > .txt { grid-column: 1 / span 5; }
+    .split > .vis { grid-column: 7 / span 6; }
+    .split.flip > .txt { grid-column: 9 / span 4; grid-row: 1; }
+    .split.flip > .vis { grid-column: 1 / span 7; grid-row: 1; }
+    @media (max-width: 960px) { .split > .txt, .split > .vis, .split.flip > .txt, .split.flip > .vis { grid-column: 1 / -1; grid-row: auto; } .split { grid-template-columns: minmax(0, 1fr); gap: 40px; } main > section { min-height: 0; padding: 72px 0; } }
+
+    /* ---------- app frame (the product's own UI, live HTML) ---------- */
+    .app { border-radius: 18px; border: 1px solid var(--line); background: #fff; box-shadow: 0 1px 2px rgba(11,18,32,.04), 0 30px 60px -30px rgba(11,18,32,.28); overflow: hidden; }
+    .app-bar { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-bottom: 1px solid var(--line); background: #FAFBFD; }
+    .app-bar i { width: 10px; height: 10px; border-radius: 50%; background: #E1E5EC; }
+    .app-bar span { margin-left: 10px; font-family: var(--mono); font-size: .74rem; color: var(--faint); }
+    .q { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; border-bottom: 1px solid var(--line-2); }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: .8rem; font-weight: 500; color: var(--text); background: #fff; }
+    .chip.on { border-color: #BFD0FF; background: var(--brand-tint); color: var(--brand-ink); }
+    .count { padding: 12px 16px 4px; font-size: .8rem; color: var(--faint); }
+    .rows { list-style: none; padding: 4px 8px 10px; }
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 12px 8px; border-radius: 12px; }
+    .row + .row { border-top: 1px solid var(--line-2); }
+    .row strong { display: block; font-size: .92rem; font-weight: 600; color: var(--ink); }
+    .row small { display: block; font-size: .78rem; color: var(--muted); }
+    .row .tot { text-align: right; font-family: var(--mono); font-weight: 600; font-size: .92rem; color: var(--ink); }
+    .row .tot small { font-family: var(--sans); font-weight: 400; }
+    .tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; background: var(--green-tint); color: var(--green); font-size: .68rem; font-weight: 600; vertical-align: 2px; }
+    /* result rows take turns at being "hovered" (a loop of 3.2 s that restarts under the pointer) */
+    .rows .row { animation: pick 12.8s var(--ease) infinite; }
+    .rows .row:nth-child(2) { animation-delay: 3.2s; } .rows .row:nth-child(3) { animation-delay: 6.4s; } .rows .row:nth-child(4) { animation-delay: 9.6s; }
+    @keyframes pick { 0%, 2% { background: transparent; } 5%, 22% { background: var(--soft); } 25%, 100% { background: transparent; } }
+    .app:hover .rows .row { animation-play-state: paused; }
+    .paused .rows .row { animation-play-state: paused; }
+
+    /* ---------- shared bits: hero entrance, loop pause button, photographs, empty notes ---------- */
+    [data-enter] > * { animation: enter 700ms var(--ease-enter) both; }
+    [data-enter] > :nth-child(2) { animation-delay: 120ms; }
+    @keyframes enter { from { opacity: 0; transform: translateY(14px); } }
+    .loop-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; min-height: 36px; padding: 0 12px; border-radius: 9px; font-size: .8rem; color: var(--muted); border: 1px solid var(--line); background: #fff; transition: background-color 150ms var(--ease); }
+    .loop-btn:hover { background: var(--soft); }
+    .loop-btn svg { width: 12px; height: 12px; }
+    .ph { display: block; position: relative; overflow: hidden; border-radius: 20px; aspect-ratio: 4 / 5; background: var(--soft); }
+    .ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 500ms var(--ease); }
+    .rv-empty { grid-column: 1 / -1; padding: 22px; border: 1px dashed #CFD6E3; border-radius: var(--r); color: var(--muted); list-style: none; }
+    /* ---------- C: grotesque display for headings ---------- */
+    h1, h2 { font-family: var(--disp); font-weight: 700; letter-spacing: -.04em; }
+    h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); line-height: 1; }
+
+    /* ---------- hero (triptych: headline · changing collage · one large button) ---------- */
+    .hero { min-height: calc(100svh - var(--nav)); padding: 48px 0 !important; }
+    .tri { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: center; width: 100%; }
+    .tri .head { grid-column: 1 / span 3; }
+    .tri .head h1 { font-size: clamp(2.4rem, 3.6vw, 3.25rem); line-height: 1.02; }
+    .tri .head p { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .98rem; }
+    .tri .head p b { color: var(--ink); font-weight: 600; }
+    .tri .mid { grid-column: 4 / span 6; }
+    .tri .go { grid-column: 10 / span 3; justify-self: end; display: grid; gap: 12px; justify-items: end; text-align: right; }
+    .big { min-height: 64px; padding: 0 28px; border-radius: 16px; font-size: 1.05rem; }
+    .tri .go .ul { font-size: .92rem; font-weight: 600; color: var(--brand-ink); display: inline-flex; align-items: center; min-height: 44px; }
+    .tri .go small { color: var(--faint); font-size: .82rem; max-width: 22ch; }
+    .col-art { position: relative; height: min(716px, calc(100svh - var(--nav) - 96px)); min-height: 460px; border-radius: 26px; overflow: hidden; background: linear-gradient(170deg, #F1F5FF 0%, #E1EAFF 100%); }
+    .set { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms var(--ease); }
+    .set.on { opacity: 1; }
+    .set > * { position: absolute; transition: transform 700ms var(--ease-enter); transform: translateY(14px); }
+    .set.on > * { transform: none; }
+    .set.on > :nth-child(2) { transition-delay: 90ms; } .set.on > :nth-child(3) { transition-delay: 180ms; }
+    .pc { padding: 18px; border-radius: 18px; background: #fff; box-shadow: 0 24px 44px -24px rgba(11,18,32,.35); border: 1px solid #E6EBF4; font-size: .86rem; }
+    .pc strong { display: block; color: var(--ink); font-weight: 600; font-size: .95rem; line-height: 1.25; }
+    .pc small { display: block; color: var(--muted); margin-top: 3px; }
+    .pc .big-n { font-family: var(--disp); font-size: clamp(1.6rem, 3.2vw, 2.6rem); font-weight: 700; color: var(--ink); letter-spacing: -.04em; line-height: 1; margin-top: 8px; }
+    .pc .tag2 { display: inline-block; margin-top: 10px; padding: 3px 9px; border-radius: 999px; background: var(--green-tint); color: var(--green); font-size: .72rem; font-weight: 600; }
+    .pc .tag2.b { background: var(--brand-tint); color: var(--brand-ink); }
+    .pc dl { display: grid; gap: 6px; margin-top: 12px; }
+    .pc dl div { display: flex; justify-content: space-between; gap: 12px; }
+    .pc dt { color: var(--muted); } .pc dd { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+    .pc.dark { background: var(--ink); color: #C9D2E3; border-color: var(--ink); }
+    .pc.dark strong, .pc.dark .big-n { color: #fff; } .pc.dark small { color: #9AA6BD; }
+    .ph-pc { padding: 0; overflow: hidden; }
+    .ph-pc img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .mid .loop-btn { margin-top: 10px; }
+    @media (max-width: 1100px) {
+      .tri .head { grid-column: 1 / span 5; } .tri .mid { grid-column: 6 / span 7; } .tri .go { grid-column: 1 / -1; justify-self: start; justify-items: start; text-align: left; grid-row: 2; }
+    }
+    @media (max-width: 760px) {
+      .tri { grid-template-columns: minmax(0, 1fr); }
+      .tri .head, .tri .mid, .tri .go { grid-column: 1 / -1; } .tri .go { grid-row: auto; }
+      .col-art { height: 440px; min-height: 0; }
+      .big { width: 100%; } .tri .go { justify-items: stretch; }
+    }
+
+    /* ---------- features (bento) ---------- */
+    .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-top: 36px; list-style: none; }
+    .bento > li { grid-column: span 2; display: flex; }
+    .bento > li.w { grid-column: span 3; }
+    .bento a { display: flex; flex-direction: column; gap: 14px; width: 100%; padding: 22px; border-radius: 20px; border: 1px solid var(--line); background: #fff; }
+    .bento h3 { font-size: 1.08rem; font-weight: 600; letter-spacing: -.02em; }
+    .bento p { color: var(--muted); font-size: .9rem; margin-top: -8px; }
+    .bento .frag { margin-top: auto; padding: 14px; border-radius: 14px; background: var(--soft); font-size: .82rem; display: grid; gap: 8px; }
+    .bento .frag div { display: flex; justify-content: space-between; gap: 10px; }
+    .bento .frag b { font-weight: 600; color: var(--ink); } .bento .frag .m { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+    .bento .go2 { font-size: .86rem; font-weight: 600; color: var(--brand-ink); }
+    @media (max-width: 960px) { .bento > li, .bento > li.w { grid-column: span 3; } }
+    @media (max-width: 640px) { .bento > li, .bento > li.w { grid-column: 1 / -1; } }
+
+    /* ---------- reviews (moment: iris-opens) ---------- */
+    .iris-sec { position: relative; background: #fff; padding: 24px 0 !important; }
+    .iris-sec .panel { position: relative; width: calc(100% - 48px); margin: 0 auto; min-height: calc(100svh - var(--nav) - 48px); border-radius: 28px; display: flex; align-items: center; overflow: hidden; background: var(--ink); clip-path: circle(0% at 50% 50%); }
+    .iris-sec.open .panel { animation: iris 1.3s var(--ease-enter) forwards; }
+    @keyframes iris { to { clip-path: circle(75% at 50% 50%); } }
+    .iris-sec .ring { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 1px solid #5B8CFF; opacity: 0; pointer-events: none; }
+    .iris-sec.open .ring { animation: ring 1.3s var(--ease-enter) forwards; }
+    @keyframes ring { 0% { opacity: .9; transform: scale(1); } 85% { opacity: .5; } 100% { opacity: 0; transform: scale(220); } }
+    .iris-sec .wrap { padding-top: 72px; padding-bottom: 72px; }
+    .iris-sec .wrap > * { opacity: 0; transition: opacity 500ms var(--ease) 900ms; }
+    .iris-sec.open .wrap > * { opacity: 1; }
+    .iris-sec h2 { color: #fff; }
+    .iris-sec .lead { color: #AAB5C9; }
+    .iris-sec .eyebrow { color: #9DB5FF; }
+    .rv-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+    .rv-sum { color: #AAB5C9; font-size: .9rem; }
+    .rv-sum b { display: block; font-family: var(--disp); font-size: 3rem; color: #fff; letter-spacing: -.04em; line-height: 1; }
+    .rv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 36px; list-style: none; }
+    .rv { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 18px; background: #121B2E; border: 1px solid #1F2A42; min-width: 0; }
+    .rv .stars { color: #FBBF24; letter-spacing: 2px; font-size: .9rem; }
+    .rv blockquote { color: #fff; font-size: 1.02rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .rv footer { margin-top: auto; display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: .82rem; color: #9AA6BD; }
+    .rv footer b { color: #fff; font-weight: 600; }
+    .rv .ok { padding: 2px 8px; border-radius: 999px; background: rgba(34,197,94,.14); color: #86EFAC; font-size: .72rem; font-weight: 600; white-space: nowrap; }
+    .iris-sec .rv-empty { color: #AAB5C9; border-color: #33405A; }
+    .sk { height: 180px; border-radius: 18px; background: #1A2438; animation: sk 1.1s ease-in-out infinite alternate; }
+    @keyframes sk { to { opacity: .5; } }
+    @media (max-width: 860px) { .rv-grid { grid-template-columns: 1fr; } .iris-sec .panel { width: calc(100% - 24px); } }
+
+    /* ---------- countries (type moment) ---------- */
+    .lands { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 30px; font-family: var(--disp); font-weight: 700; font-size: clamp(1.6rem, 3vw, 2.6rem); letter-spacing: -.04em; line-height: 1.15; color: #758096; }
+    .lands li.top { color: var(--ink); }
+    .lands li.top::after { content: " ★"; font-size: .45em; vertical-align: .9em; color: var(--brand); }
+    .split > .lands-txt { grid-column: 1 / span 7; } .split > .lands-vis { grid-column: 9 / span 4; }
+    @media (max-width: 960px) { .split > .lands-txt, .split > .lands-vis { grid-column: 1 / -1; } .lands-vis .ph { aspect-ratio: 4 / 3; } }
+    .lands-note { margin-top: 22px; font-size: .88rem; color: var(--muted); }
+
+    /* ---------- close and footer ---------- */
+    .close { background: var(--ink); color: #C9D2E3; }
+    .close h2 { color: #fff; max-width: 20ch; }
+    .close .lead { color: #AAB5C9; }
+    .close .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px; }
+    .close .btn:not(.primary) { background: transparent; color: #fff; border-color: #33405A; }
+    .close .btn:not(.primary):hover { border-color: #5A6A8A; }
+    .steps { list-style: none; counter-reset: s; display: grid; gap: 12px; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; padding: 18px; border-radius: var(--r); background: #121B2E; border: 1px solid #1E2940; }
+    .steps li::before { content: counter(s); width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #1C2A48; color: #9DB5FF; font-family: var(--mono); font-weight: 600; }
+    .steps b { color: #fff; font-weight: 600; display: block; }
+    .steps span { font-size: .88rem; }
+    .foot { background: var(--ink); color: #8F9AB0; border-top: 1px solid #1B2539; padding: 40px 0 calc(40px + env(safe-area-inset-bottom)); font-size: .86rem; }
+    .foot-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
+    .foot .logo { color: #fff; }
+    .foot ul { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; }
+    .foot ul a { display: inline-flex; min-height: 44px; align-items: center; color: #C9D2E3; }
+    .foot ul a:hover { color: #fff; }
+    .foot .credit { margin-top: 18px; font-size: .76rem; line-height: 1.6; color: #7E8AA2; max-width: 110ch; }
+    .foot .credit a { color: #AFBAD0; text-decoration: underline; text-underline-offset: 2px; }
+
+    @media (max-width: 640px) {
+      .hero .acts .btn, .close .acts .btn { width: 100%; }
+      .wrap { padding: 0 18px; } .nav { padding: 0 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .loop-btn { display: none; }
+      .iris-sec .panel { clip-path: none; }
+      .iris-sec .wrap > * { opacity: 1; }
+    }
+  </style>
+  <script src="motion.js"></script>
+</head>
+<body data-ss-noreveal>
+  <!-- deal: kind software · hero triptych · moment iris-opens · palette: the site's own blue, ink review panel · type Bricolage Grotesque + Inter -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav" aria-label="Main">
+      <a class="logo" href="index.html" aria-label="ScholarSeek home" translate="no"><i aria-hidden="true"></i><span>Scholar<b>Seek</b></span></a>
+      <ul class="nav-links">
+        <li><a href="universities.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Search</span></a></li>
+        <li><a href="compare.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><span>Compare</span></a></li>
+        <li><a href="chat.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Consult</span></a></li>
+        <li><a href="tracker.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Applications</span></a></li>
+      </ul>
+      <div class="nav-actions" id="nav-actions">
+        <a class="btn" href="login.html">Log In</a>
+        <a class="btn primary" href="signup.html">Create an Account</a>
+      </div>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <!-- 1 · hero (triptych) -->
+    <section class="hero" aria-labelledby="h1">
+      <div class="wrap tri" data-enter>
+        <div class="head">
+          <h1 id="h1">Degrees and Scholarships Abroad</h1>
+          <p><b class="num" data-stat="programs">32,083</b> programs in <b class="num" data-stat="countries">17</b> countries, each with its yearly cost and the scholarships open to you.</p>
+        </div>
+        <div class="mid">
+          <div class="col-art" id="collage" role="img" aria-label="ScholarSeek screens: a search result with its yearly cost, a funded scholarship, and an application with its acceptance letter checked">
+            <div class="set on" aria-hidden="true">
+              <div class="pc" style="left:7%;top:8%;width:56%"><strong>Universiti Malaya</strong><small>Computer Science (Research) · Malaysia</small><dl><div><dt>Tuition</dt><dd>$5,173</dd></div><div><dt>Living</dt><dd>$458/mo</dd></div><div><dt>Per year</dt><dd>$10,673</dd></div></dl></div>
+              <div class="pc ph-pc" style="right:6%;top:14%;width:34%;height:44%"><img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=500&q=70&auto=format&fit=crop" alt="" width="500" height="650" /></div>
+              <div class="pc dark" style="left:14%;bottom:9%;width:50%"><small>Computer Science · Master</small><div class="big-n num">53 programs</div><small>at 45 universities</small></div>
+            </div>
+            <div class="set" aria-hidden="true">
+              <div class="pc" style="left:8%;top:10%;width:58%"><strong>Australia Awards Scholarships</strong><small>Australian Government</small><span class="tag2">Funded</span></div>
+              <div class="pc" style="right:7%;top:38%;width:48%"><strong>Chevening Scholarships</strong><small>United Kingdom · postgraduate</small><span class="tag2">Funded</span></div>
+              <div class="pc ph-pc" style="left:10%;bottom:8%;width:36%;height:34%"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=500&q=70&auto=format&fit=crop" alt="" width="500" height="380" /></div>
+            </div>
+            <div class="set" aria-hidden="true">
+              <div class="pc" style="left:9%;top:9%;width:54%"><small>Applications</small><strong>Université Paris-Saclay</strong><small>Computer Science · Applying</small><span class="tag2 b">Deadline in calendar</span></div>
+              <div class="pc dark" style="right:7%;top:32%;width:44%"><strong>Acceptance letter checked</strong><small>Universiti Malaya</small></div>
+              <div class="pc ph-pc" style="left:12%;bottom:8%;width:44%;height:34%"><img src="https://images.unsplash.com/photo-1513258496099-48168024aec0?w=600&q=70&auto=format&fit=crop" alt="" width="600" height="400" /></div>
+            </div>
+          </div>
+          <button type="button" class="loop-btn" data-pause="#collage" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span>Pause animation</span></button>
+        </div>
+        <div class="go">
+          <a class="btn primary big" href="signup.html" data-main>Create an Account<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="ul" href="login.html" data-alt>Log In</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · features -->
+    <section aria-labelledby="h-feat">
+      <div class="wrap">
+        <p class="eyebrow">On ScholarSeek</p>
+        <h2 id="h-feat">Five Tools for One Application</h2>
+        <ul class="bento">
+          <li class="w"><a class="lift" href="universities.html"><h3>Search Programs by Yearly Cost</h3><p>Tuition and living cost for the city, added up.</p>
+            <div class="frag"><div><b>Université Paris Cité</b><span class="m">$11,668</span></div><div><b>KTH Royal Institute of Technology</b><span class="m">$28,834</span></div></div><span class="go2">Search Programs →</span></a></li>
+          <li class="w"><a class="lift" href="universities.html"><h3>Find Scholarships for Your Passport</h3><p>Only awards open to your nationality and level.</p>
+            <div class="frag"><div><b>ADB-Japan Scholarship Program</b><span>Funded</span></div><div><b>Chinese Government Scholarship</b><span>Funded</span></div></div><span class="go2">See Scholarships →</span></a></li>
+          <li><a class="lift" href="compare.html"><h3>Compare Three Side by Side</h3><p>Costs and requirements in one table.</p><span class="go2" style="margin-top:auto">Compare Programs →</span></a></li>
+          <li><a class="lift" href="tracker.html"><h3>Track Every Deadline</h3><p>A board and a calendar for saved programs.</p><span class="go2" style="margin-top:auto">Open Applications →</span></a></li>
+          <li><a class="lift" href="chat.html"><h3>Chat with a Consultant</h3><p>About a program, a visa or the cost.</p><span class="go2" style="margin-top:auto">Ask a Consultant →</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 · reviews (moment: iris-opens) -->
+    <section class="iris-sec" id="reviews" aria-labelledby="h-rv">
+      <div class="panel">
+        <span class="ring" aria-hidden="true"></span>
+        <div class="wrap">
+          <div class="rv-row">
+            <div><p class="eyebrow">Reviews</p><h2 id="h-rv">Reviews from Students Who Applied</h2>
+              <p class="lead">Written on ScholarSeek. A green tag means we checked the acceptance letter.</p></div>
+            <p class="rv-sum" id="rv-sum" hidden></p>
+          </div>
+          <ul class="rv-grid" id="rv-grid" aria-live="polite" aria-busy="true"><li class="sk" aria-hidden="true"></li><li class="sk" aria-hidden="true"></li><li class="sk" aria-hidden="true"></li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · countries (type moment) -->
+    <section aria-labelledby="h-lands">
+      <div class="wrap split">
+        <div class="txt lands-txt">
+          <p class="eyebrow">Destinations</p>
+          <h2 id="h-lands">Programs in <span class="num" data-stat="countries">17</span> Countries</h2>
+          <ul class="lands">
+            <li class="top">United States</li><li class="top">Australia</li><li class="top">United Kingdom</li><li>France</li><li>Japan</li><li>Germany</li><li>Netherlands</li><li>South Korea</li><li>Hong Kong</li><li>Indonesia</li><li>Malaysia</li><li>China</li><li>New Zealand</li><li>Singapore</li><li>Canada</li><li>Sweden</li><li>Ireland</li>
+          </ul>
+          <p class="lands-note">Starred: the three countries with the most programs on ScholarSeek.</p>
+        </div>
+        <div class="vis lands-vis">
+          <a class="ph" href="universities.html" aria-label="Search programs by country">
+            <img src="https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?w=900&q=75&auto=format&fit=crop" alt="Modern campus building with a path across the lawn" width="900" height="1125" loading="lazy" decoding="async" />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · close -->
+    <section class="close" aria-labelledby="h-close">
+      <div class="wrap split">
+        <div class="txt">
+          <h2 id="h-close">Your First Matches in Five Answers</h2>
+          <p class="lead">Level, funding, destinations, English score and subject. Change them any time in your profile.</p>
+          <div class="acts">
+            <a class="btn primary" href="signup.html" data-main>Create an Account<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn" href="chat.html">Ask a Consultant</a>
+          </div>
+        </div>
+        <div class="vis">
+          <ol class="steps">
+            <li><span><b>Answer five questions</b> Takes about a minute.</span></li>
+            <li><span><b>Save programs and scholarships</b> Deadlines go to your calendar.</span></li>
+            <li><span><b>Apply, then upload your offer</b> We check the letter for you.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-in">
+        <a class="logo" href="index.html" translate="no"><i aria-hidden="true"></i><span>Scholar<b>Seek</b></span></a>
+        <ul aria-label="Footer">
+          <li><a class="ul" href="universities.html">Search</a></li><li><a class="ul" href="compare.html">Compare</a></li>
+          <li><a class="ul" href="chat.html">Consult</a></li><li><a class="ul" href="tracker.html">Applications</a></li><li><a class="ul" href="report.html">Report a Problem</a></li>
+        </ul>
+      </div>
+      <p class="credit">Course data: Discover Uni dataset (contains HESA Data: Copyright Jisc, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>); CRICOS, Australian Government Department of Education (<a href="https://creativecommons.org/licenses/by/2.5/au/" target="_blank" rel="noopener noreferrer">CC BY 2.5 AU</a>); U.S. Department of Education College Scorecard. Fees are estimates. Photographs via Unsplash. © 2026 ScholarSeek.</p>
+    </div>
+  </footer>
+
+  <script src="menu.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    function el(tag, props) {
+      const e = document.createElement(tag);
+      for (const k in props || {}) { const v = props[k]; if (v == null) continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); }
+      for (let i = 2; i < arguments.length; i++) [].concat(arguments[i]).forEach((c) => { if (c != null) e.append(c instanceof Node ? c : String(c)); });
+      return e;
+    }
+    const fmt = new Intl.NumberFormat('en-US');
+
+    // live catalogue counts
+    fetch('/api/catalog-stats').then((r) => r.json()).then((d) => {
+      if (!d.ok) return;
+      document.querySelectorAll('[data-stat]').forEach((n) => { const v = d[n.dataset.stat]; if (typeof v === 'number') n.textContent = fmt.format(v); });
+    }).catch(() => {});
+
+    // pause buttons for the looping parts (they run longer than 5 s)
+    document.querySelectorAll('[data-pause]').forEach((b) => b.addEventListener('click', () => {
+      const t = document.querySelector(b.dataset.pause), on = t.classList.toggle('paused');
+      b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = (on ? 'Play ' : 'Pause ') + 'animation';
+      b.firstChild.innerHTML = on ? '<path d="M8 5v14l11-7z"/>' : '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';   // static icons
+    }));
+
+    // signed in: the nav and the main buttons change
+    fetch('/api/me').then((r) => r.json()).then((me) => {
+      if (!me.loggedIn) return;
+      const box = document.getElementById('nav-actions');
+      const out = el('button', { type: 'button', class: 'btn' }, 'Log Out');
+      out.addEventListener('click', async () => { out.disabled = true; out.textContent = 'Logging Out…'; await fetch('/api/logout', { method: 'POST', body: new URLSearchParams({}) }).catch(() => {}); location.reload(); });
+      const staff = { admin: ['admin.html', 'Admin Dashboard'], consultant: ['consultant.html', 'Consultant Dashboard'] }[me.user.role];
+      box.replaceChildren(...[el('span', { class: 'nav-user' }, 'Hi, ' + me.user.name), staff ? el('a', { class: 'btn primary', href: staff[0] }, staff[1]) : null, out].filter(Boolean));
+      document.querySelectorAll('[data-main]').forEach((a) => { a.href = 'universities.html'; a.firstChild.textContent = 'Search Programs'; });
+      document.querySelectorAll('[data-alt]').forEach((a) => { a.href = me.user.role === 'student' ? 'dashboard.html' : (staff ? staff[0] : 'universities.html'); a.textContent = me.user.role === 'student' ? 'Open Dashboard' : 'Open Workspace'; });
+      if (me.user.role === 'student') fetch('/api/recommendations').then((r) => r.json()).then((r) => { if (r.ok && !r.profile && !r.skipped) location.href = 'onboarding.html'; }).catch(() => {});
+    }).catch(() => {});
+
+    // real reviews
+    fetch('/api/reviews/latest').then((r) => r.json()).then((d) => {
+      const grid = document.getElementById('rv-grid'), sum = document.getElementById('rv-sum');
+      grid.removeAttribute('aria-busy');
+      if (!d.ok || !d.reviews.length) { grid.replaceChildren(el('li', { class: 'rv-empty' }, 'No reviews yet. Students can review a university after they save one of its programs.')); return; }
+      sum.hidden = false;
+      sum.replaceChildren(el('b', { class: 'num' }, d.average.toFixed(1) + ' / 5'), fmt.format(d.total) + ' reviews of ' + d.universities + ' universities');
+      grid.replaceChildren(...d.reviews.slice(0, 3).map((r) => el('li', { class: 'rv' },
+        el('span', { class: 'stars', 'aria-label': r.rating + ' out of 5' }, '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)),
+        el('blockquote', null, '“' + r.comment + '”'),
+        el('footer', null, el('span', null, el('b', null, r.author), ' · ' + r.university), r.verified ? el('span', { class: 'ok' }, 'Letter checked') : null))));
+    }).catch(() => { document.getElementById('rv-grid').replaceChildren(el('li', { class: 'rv-empty' }, 'Reviews could not load. Reload the page to try again.')); });
+
+    // triptych collage: a new set every 2.8 s; stops under the pointer, with the pause button, or under reduced motion
+    (function () {
+      const art = document.getElementById('collage'), sets = [...art.querySelectorAll('.set')];
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let i = 0, hover = false;
+      art.addEventListener('pointerenter', () => { hover = true; }); art.addEventListener('pointerleave', () => { hover = false; });
+      setInterval(() => {
+        if (hover || art.classList.contains('paused') || document.hidden) return;
+        sets[i].classList.remove('on'); i = (i + 1) % sets.length; sets[i].classList.add('on');
+      }, 2800);
+    })();
+
+    // iris-opens: the review panel opens once when it comes into view (shown at once under reduced motion)
+    (function () {
+      const sec = document.getElementById('reviews');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { sec.classList.add('open'); return; }
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { sec.classList.add('open'); io.disconnect(); } }, { threshold: .35 });
+      io.observe(sec);
+    })();
+  })();
+  </script>
+</body>
+</html>

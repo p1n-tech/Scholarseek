@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home dashboard concepts – ScholarSeek</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Concept board for the shared home dashboard (index.html). Static example data; catalogue numbers are the real ones. */
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --ink:#0B1220; --text:#1A2233; --muted:#5B6478; --faint:#8A93A6; --line:#E3E7EF; --line-2:#EEF1F6; --bg:#F6F8FB;
+      --brand:#2563EB; --brand-ink:#1D4ED8; --brand-tint:#EEF3FF;
+      --green:#15803D; --green-tint:#E8F7EE; --amber:#B45309; --amber-tint:#FEF4E2; --red:#DC2626;
+      --ease:cubic-bezier(.2,.8,.2,1); --ease-enter:cubic-bezier(.22,1,.36,1);
+    }
+    [hidden] { display:none !important; }
+    body { font-family:'Inter',system-ui,sans-serif; color:var(--text); background:var(--bg); -webkit-font-smoothing:antialiased; font-feature-settings:'cv11','ss01'; }
+    a { color:var(--brand); text-decoration:none; }
+    button { font:inherit; color:inherit; cursor:pointer; }
+    :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+    h1, h2, h3 { font-family:'Inter Tight','Inter',sans-serif; color:var(--ink); letter-spacing:-.02em; }
+    .num { font-variant-numeric:tabular-nums; }
+
+    /* concept switcher (not part of the design) */
+    .board { position:sticky; top:0; z-index:50; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; padding:10px 20px; background:#0B1220; color:#C9D2E3; font-size:.8rem; }
+    .board strong { color:#fff; font-weight:600; }
+    .board .note { margin-left:auto; color:#8D97AB; }
+    .seg { position:relative; display:inline-flex; padding:3px; border-radius:10px; background:rgba(255,255,255,.08); }
+    .seg button { position:relative; z-index:1; border:none; background:none; padding:6px 12px; border-radius:7px; color:#AEB8CB; font-size:.78rem; font-weight:600; transition:color 150ms var(--ease); }
+    .seg button[aria-pressed="true"] { color:#0B1220; }
+    .seg .ind { position:absolute; top:3px; bottom:3px; left:0; border-radius:7px; background:#fff; transform:translateX(var(--x,3px)); width:var(--w,0); transition:transform 240ms var(--ease), width 240ms var(--ease); }
+
+    /* site nav (same for every concept) */
+    .nav { display:flex; align-items:center; gap:24px; height:60px; padding:0 28px; background:#fff; border-bottom:1px solid var(--line); }
+    .logo { font-weight:800; letter-spacing:-.4px; color:var(--ink); }
+    .logo span { color:var(--brand); }
+    .nav ul { display:flex; gap:22px; list-style:none; margin:0 auto; font-size:.86rem; color:var(--muted); }
+    .nav .me { font-size:.84rem; font-weight:600; }
+    @media (max-width:760px) { .nav ul { display:none; } .nav .me { margin-left:auto; } }
+
+    .wrap { max-width:1200px; margin:0 auto; padding:0 28px; }
+    @media (max-width:600px) { .wrap { padding:0 18px; } }
+
+    /* shared parts */
+    .card { background:#fff; border:1px solid var(--line); border-radius:16px; }
+    .lift { transition:transform 150ms var(--ease), box-shadow 150ms var(--ease), border-color 150ms var(--ease); }
+    @media (hover:hover) and (pointer:fine) {
+      .lift:hover { transform:translateY(-2px); border-color:#CFD8EA; box-shadow:0 14px 30px -16px rgba(15,23,42,.25); }
+      .lift:hover .go { transform:translateX(3px); color:var(--brand); }
+    }
+    .go { display:inline-block; transition:transform 150ms var(--ease), color 150ms var(--ease); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:42px; padding:0 18px; border-radius:11px; border:1px solid var(--line); background:#fff; color:var(--ink); font-weight:600; font-size:.88rem; white-space:nowrap; transition:transform 120ms var(--ease), background-color 150ms var(--ease), box-shadow 150ms var(--ease); }
+    .btn.primary { background:var(--brand); border-color:var(--brand); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(29,78,216,.3); }
+    .btn:hover { transform:translateY(-1px); }
+    .btn.primary:hover { background:#1E55D6; }
+    .btn:active { transform:translateY(1px) scale(.985); transition-duration:90ms; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:.76rem; font-weight:600; color:var(--brand); }
+    .eyebrow i { width:6px; height:6px; border-radius:50%; background:currentColor; box-shadow:0 0 0 4px rgba(37,99,235,.15); }
+    .tag { display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; background:var(--brand-tint); color:var(--brand-ink); font-size:.7rem; font-weight:700; }
+    .chip { display:inline-flex; padding:3px 9px; border-radius:999px; background:#F2F4F8; color:var(--muted); font-size:.72rem; }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:999px; font-size:.72rem; font-weight:700; white-space:nowrap; }
+    .pill.ok { background:var(--green-tint); color:var(--green); }
+    .pill.wait { background:var(--amber-tint); color:var(--amber); }
+    .pill.todo { background:#F2F4F8; color:var(--muted); }
+    .search { display:flex; align-items:center; gap:10px; height:56px; padding:0 8px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--line); box-shadow:0 10px 30px -18px rgba(15,23,42,.35); }
+    .search svg { width:19px; height:19px; flex:none; fill:none; stroke:var(--faint); stroke-width:2; stroke-linecap:round; }
+    .search span { flex:1; color:var(--faint); font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .search .btn { height:42px; }
+    .sec-h { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:14px; }
+    .sec-h h2 { font-size:1.15rem; font-weight:600; }
+    .sec-h a { font-size:.84rem; font-weight:600; }
+
+    /* recommendation card (shared) */
+    .reco { display:flex; flex-direction:column; gap:8px; padding:18px; color:inherit; }
+    .reco h3 { font-size:1rem; font-weight:600; line-height:1.3; }
+    .reco .by { color:var(--muted); font-size:.8rem; }
+    .reco p { font-size:.86rem; color:var(--text); line-height:1.5; }
+    .reco .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:6px; }
+    .reco .foot { display:flex; justify-content:space-between; align-items:center; padding-top:12px; margin-top:4px; border-top:1px solid var(--line-2); font-size:.82rem; font-weight:600; color:var(--brand); }
+    .reco .match { font-size:.74rem; color:var(--green); font-weight:700; }
+
+    /* role panels */
+    .role-row { display:flex; align-items:center; gap:14px; padding:14px 0; border-top:1px solid var(--line-2); }
+    .role-row:first-child { border-top:none; }
+    .role-row .ic { flex:none; width:34px; height:34px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:var(--brand-tint); color:var(--brand); }
+    .role-row .ic svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .role-row div { flex:1; min-width:0; }
+    .role-row strong { display:block; font-size:.9rem; color:var(--ink); }
+    .role-row small { display:block; margin-top:2px; color:var(--muted); font-size:.78rem; }
+
+    /* ───────── Concept A · Workspace (Linear-like) ───────── */
+    .A-head { padding:40px 0 28px; }
+    .A-head h1 { font-size:clamp(1.8rem,3vw,2.4rem); font-weight:600; letter-spacing:-.035em; margin-top:10px; }
+    .A-head p { color:var(--muted); margin-top:8px; }
+    .A-grid { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:20px; align-items:start; padding-bottom:56px; }
+    .A-main { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; min-width:0; }
+    .A-recos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .A-recos > :nth-child(n+3) { display:none; }
+    .A-side { display:grid; gap:16px; position:sticky; top:70px; }
+    .A-side .card { padding:18px 20px; }
+    .A-side h2 { font-size:.95rem; font-weight:600; margin-bottom:6px; }
+    .progress { height:6px; border-radius:6px; background:var(--line-2); overflow:hidden; margin:10px 0 4px; }
+    .progress i { display:block; height:100%; width:var(--p); border-radius:inherit; background:var(--brand); transform-origin:left; animation:grow 900ms var(--ease-enter) both; }
+    @keyframes grow { from { transform:scaleX(0); } }
+    .A-stats { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line-2); border-radius:12px; overflow:hidden; }
+    .A-stats div { background:#fff; padding:12px 14px; }
+    .A-stats b { display:block; font-size:1.25rem; font-weight:700; color:var(--ink); letter-spacing:-.02em; }
+    .A-stats small { color:var(--muted); font-size:.74rem; }
+    @media (max-width:960px) { .A-grid { grid-template-columns:minmax(0,1fr); } .A-side { position:static; } }
+    @media (max-width:600px) { .A-recos { grid-template-columns:minmax(0,1fr); } }
+
+    /* ───────── Concept B · Overview (Stripe-like) ───────── */
+    .B-hero { position:relative; isolation:isolate; overflow:hidden; padding:56px 0 120px; color:#E6EAF2;
+      background:radial-gradient(800px 420px at 85% -10%, rgba(37,99,235,.55), transparent 60%), radial-gradient(600px 380px at 0% 120%, rgba(14,165,233,.18), transparent 60%), var(--ink); }
+    .B-hero::before { content:''; position:absolute; inset:0; z-index:-1; background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px); background-size:56px 56px; -webkit-mask-image:radial-gradient(ellipse 70% 80% at 70% 0%,#000,transparent 75%); mask-image:radial-gradient(ellipse 70% 80% at 70% 0%,#000,transparent 75%); }
+    .B-hero .eyebrow { color:#A9C1FF; }
+    .B-hero h1 { color:#fff; font-size:clamp(2rem,4.4vw,3.4rem); font-weight:600; letter-spacing:-.04em; line-height:1.04; margin:14px 0 14px; max-width:16ch; }
+    .B-hero p { color:#A7B0C2; max-width:46ch; line-height:1.6; margin-bottom:26px; }
+    .B-hero .search { max-width:640px; border-color:transparent; }
+    .B-kpis { position:relative; margin-top:-72px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .B-kpis > div { padding:20px 22px; border-left:1px solid var(--line-2); }
+    .B-kpis > div:first-child { border-left:none; }
+    .B-kpis small { color:var(--muted); font-size:.8rem; }
+    .B-kpis b { display:block; margin-top:6px; font-family:'Inter Tight',sans-serif; font-size:2rem; font-weight:600; letter-spacing:-.04em; color:var(--ink); }
+    .B-kpis .bar { height:4px; border-radius:4px; background:var(--line-2); margin-top:12px; overflow:hidden; }
+    .B-kpis .bar i { display:block; height:100%; width:var(--p); background:var(--brand); border-radius:inherit; transform-origin:left; animation:grow 1000ms var(--ease-enter) both; }
+    .B-kpis em { display:block; margin-top:6px; font-style:normal; font-size:.74rem; color:var(--faint); }
+    .B-body { display:grid; gap:36px; padding:40px 0 64px; }
+    .B-mine { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .B-mine .card { padding:18px 20px; color:inherit; }
+    .B-mine small { color:var(--muted); font-size:.8rem; }
+    .B-mine b { display:block; font-size:1.6rem; font-weight:700; letter-spacing:-.03em; color:var(--ink); margin:4px 0 8px; }
+    .B-recos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    @media (max-width:960px) { .B-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .B-kpis > div:nth-child(3) { border-left:none; } .B-kpis > div:nth-child(n+3) { border-top:1px solid var(--line-2); } .B-recos, .B-mine { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:600px) { .B-recos, .B-mine { grid-template-columns:minmax(0,1fr); } .B-hero { padding:40px 0 100px; } .B-kpis b { font-size:1.6rem; } .B-kpis > div { padding:16px; } }
+
+    /* ───────── Concept C · Focus (Ramp-like) ───────── */
+    .C-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:18px; padding:36px 0 24px; }
+    .C-head h1 { font-size:clamp(1.6rem,2.6vw,2.1rem); font-weight:600; letter-spacing:-.03em; margin-top:8px; }
+    .C-head .search { width:min(460px,100%); height:48px; box-shadow:none; }
+    .C-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:20px; padding-bottom:56px; align-items:start; }
+    .C-queue { padding:6px 0; }
+    .C-queue .qh { display:flex; justify-content:space-between; align-items:center; padding:14px 20px 10px; }
+    .C-queue .qh h2 { font-size:1rem; font-weight:600; }
+    .C-queue .qh span { font-size:.78rem; color:var(--muted); }
+    .q { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:14px; align-items:center; padding:14px 20px; border-top:1px solid var(--line-2); color:inherit; transition:background-color 150ms var(--ease); }
+    .q:hover { background:#F8FAFD; }
+    .q .when { width:48px; text-align:center; border-radius:10px; background:#F2F4F8; padding:6px 0; line-height:1.1; }
+    .q .when b { display:block; font-size:1.05rem; color:var(--ink); }
+    .q .when small { font-size:.64rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+    .q .when.soon { background:var(--amber-tint); } .q .when.soon b, .q .when.soon small { color:var(--amber); }
+    .q strong { display:block; font-size:.92rem; color:var(--ink); }
+    .q small { display:block; margin-top:2px; color:var(--muted); font-size:.78rem; }
+    .C-side { display:grid; gap:12px; }
+    .C-side .reco { padding:16px 18px; }
+    .C-strip { display:flex; flex-wrap:wrap; gap:8px 20px; padding:14px 18px; color:var(--muted); font-size:.82rem; }
+    .C-strip b { color:var(--ink); }
+    @media (max-width:960px) { .C-grid { grid-template-columns:minmax(0,1fr); } }
+
+    /* entrance: once on load and when a concept is shown */
+    .enter > * { animation:rise 560ms var(--ease-enter) backwards; }
+    .enter > *:nth-child(2) { animation-delay:70ms; } .enter > *:nth-child(3) { animation-delay:140ms; } .enter > *:nth-child(4) { animation-delay:210ms; }
+    @keyframes rise { from { opacity:0; transform:translateY(12px); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition-duration:1ms !important; } }
+  </style>
+</head>
+<body data-role="student">
+  <div class="board" role="toolbar" aria-label="Concept controls">
+    <strong>Home dashboard</strong>
+    <div class="seg" id="seg-concept"><span class="ind"></span>
+      <button type="button" data-v="A" aria-pressed="true">A · Workspace</button>
+      <button type="button" data-v="B" aria-pressed="false">B · Overview</button>
+      <button type="button" data-v="C" aria-pressed="false">C · Focus</button>
+    </div>
+    <div class="seg" id="seg-role"><span class="ind"></span>
+      <button type="button" data-v="guest" aria-pressed="false">Guest</button>
+      <button type="button" data-v="student" aria-pressed="true">Student</button>
+      <button type="button" data-v="consultant" aria-pressed="false">Consultant</button>
+      <button type="button" data-v="admin" aria-pressed="false">Admin</button>
+    </div>
+    <span class="note">Concept only · personal data is an example · catalogue numbers are real</span>
+  </div>
+
+  <nav class="nav" aria-label="Main">
+    <span class="logo">Scholar<span>Seek</span></span>
+    <ul><li>Search</li><li>Compare</li><li>Consult</li><li>Applications</li></ul>
+    <span class="me" data-for="student consultant admin">Hi, David</span>
+    <span class="me" data-for="guest"><a class="btn primary" href="#" style="height:34px">Sign up</a></span>
+  </nav>
+
+  <!-- shared role blocks, cloned into each concept -->
+  <template id="t-role">
+    <div data-for="guest">
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM7 10.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-5.5"/></svg></span><div><strong>Tell us your grades and budget</strong><small>Takes two minutes, then we match programs to you</small></div><a class="btn primary" href="#">Sign up</a></div>
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><div><strong>Or just look around</strong><small>Search works without an account</small></div><a class="btn" href="#">Search</a></div>
+    </div>
+    <div data-for="student">
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><strong>Profile complete</strong><small>Bachelor · Computer Science · Australia, Japan</small></div><span class="pill ok">Done</span></div>
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span><div><strong>Transcript</strong><small>GPA 3.71 verified</small></div><span class="pill ok">Verified</span></div>
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/></svg></span><div><strong>IELTS certificate</strong><small>Band 7.0 · waiting for an admin</small></div><span class="pill wait">Pending</span></div>
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><div><strong>Shortlist</strong><small>3 programs saved, none applied yet</small></div><a class="btn" href="#">Open</a></div>
+    </div>
+    <div data-for="consultant">
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span><div><strong>2 students waiting</strong><small>Oldest has waited 6 minutes</small></div><a class="btn primary" href="#">Answer</a></div>
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></span><div><strong>Your rating 4.9</strong><small>From 37 finished sessions</small></div></div>
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>You are online</strong><small>Students can start a chat with you</small></div><span class="pill ok">Online</span></div>
+    </div>
+    <div data-for="admin">
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span><div><strong>2 transcripts to verify</strong><small>Oldest sent 3 days ago</small></div><span class="pill wait">To do</span></div>
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/></svg></span><div><strong>1 IELTS certificate</strong><small>Claimed band 7.0</small></div><span class="pill wait">To do</span></div>
+      <div class="role-row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 22V4h13l-2 4 2 4H4"/></svg></span><div><strong>3 open reports</strong><small>From students and consultants</small></div><a class="btn primary" href="#">Open dashboard</a></div>
+    </div>
+  </template>
+
+  <template id="t-recos">
+    <a class="card reco lift" href="#"><span class="tag" style="align-self:flex-start">Scholarship</span><h3>Australia Awards Scholarships</h3><span class="by">Australian Government · Australia</span><p>Full scholarship for study at Australian institutions.</p><div class="chips"><span class="chip">Bachelor</span><span class="chip">Open to Indonesian citizens</span></div><div class="foot"><span class="match">Fits your GPA and IELTS</span><span>Details <span class="go">→</span></span></div></a>
+    <a class="card reco lift" href="#"><span class="tag" style="align-self:flex-start">Scholarship</span><h3>MEXT Scholarship</h3><span class="by">Government of Japan · Japan</span><p>Japanese government scholarship.</p><div class="chips"><span class="chip">Bachelor</span><span class="chip">In Japan</span></div><div class="foot"><span class="match">Fits your GPA</span><span>Details <span class="go">→</span></span></div></a>
+    <a class="card reco lift" href="#"><span class="tag" style="align-self:flex-start">Credit transfer</span><h3>ASEAN International Mobility for Students</h3><span class="by">SEAMEO RIHED · Multiple countries</span><p>Semester exchange with credit transfer.</p><div class="chips"><span class="chip">Bachelor</span><span class="chip">Open to Indonesian citizens</span></div><div class="foot"><span class="match">Fits your level</span><span>Details <span class="go">→</span></span></div></a>
+  </template>
+
+  <main>
+    <!-- A · Workspace -->
+    <section data-concept="A" aria-label="Concept A">
+      <div class="wrap">
+        <header class="A-head enter">
+          <span class="eyebrow"><i></i><span data-for="guest">Study abroad, planned properly</span><span data-for="student">Tuesday 15 December</span><span data-for="consultant">Consultant · online</span><span data-for="admin">Admin · Tuesday 15 December</span></span>
+          <h1><span data-for="guest">Find a program abroad that fits your grades and budget</span><span data-for="student consultant admin">Good afternoon, David</span></h1>
+          <p><span data-for="guest">32,083 programs at 284 universities in 17 countries.</span><span data-for="student">One thing left before you can apply: your IELTS check.</span><span data-for="consultant">2 students are waiting for you.</span><span data-for="admin">6 items wait for your review.</span></p>
+        </header>
+        <div class="A-grid">
+          <div class="A-main enter">
+            <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search a major, university or country</span><a class="btn primary" href="#">Search</a></div>
+            <div>
+              <div class="sec-h"><h2>Recommended for you</h2><a href="#">Edit preferences</a></div>
+              <div class="A-recos" data-slot="recos"></div>
+            </div>
+          </div>
+          <aside class="A-side enter">
+            <div class="card"><h2 data-for="guest">Get started</h2><h2 data-for="student">Ready to apply</h2><h2 data-for="consultant">Your queue</h2><h2 data-for="admin">Needs your review</h2>
+              <div data-for="student"><div class="progress"><i style="--p:75%"></i></div><small style="color:var(--muted);font-size:.76rem">3 of 4 steps done</small></div>
+              <div data-slot="role"></div></div>
+            <div class="card"><h2>On ScholarSeek</h2><div class="A-stats" style="margin-top:10px"><div><b class="num" data-count="32083">32,083</b><small>Programs</small></div><div><b class="num" data-count="284">284</b><small>Universities</small></div><div><b class="num" data-count="17">17</b><small>Countries</small></div><div><b class="num" data-count="9">9</b><small>Consultants</small></div></div></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- B · Overview -->
+    <section data-concept="B" aria-label="Concept B" hidden>
+      <div class="B-hero"><div class="wrap enter">
+        <span class="eyebrow"><i></i><span data-for="guest">For students going abroad</span><span data-for="student consultant admin">Welcome back, David</span></span>
+        <h1>Find where you can study, and how to pay for it</h1>
+        <p>Programs, fees, living costs and scholarships in one search, matched to your grades.</p>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Computer Science in Japan under $15,000 a year</span><a class="btn primary" href="#">Search</a></div>
+      </div></div>
+      <div class="wrap">
+        <div class="card B-kpis enter">
+          <div><small>Programs</small><b class="num" data-count="32083">32,083</b><em>Bachelor, Master and Doctorate</em></div>
+          <div><small>Universities</small><b class="num" data-count="284">284</b><em>12 are ScholarSeek partners</em></div>
+          <div><small>Countries</small><b class="num" data-count="17">17</b><em>Asia, Europe, the Americas, Oceania</em></div>
+          <div><small>Student reviews</small><b class="num">4.8</b><em>Out of 5, from 4 reviews</em></div>
+        </div>
+        <div class="B-body">
+          <div>
+            <div class="sec-h"><h2 data-for="guest">Start in three steps</h2><h2 data-for="student">Your progress</h2><h2 data-for="consultant">Your work today</h2><h2 data-for="admin">Waiting for you</h2></div>
+            <div class="B-mine enter" data-for="student">
+              <a class="card lift" href="#"><small>Saved programs</small><b class="num">3</b><span class="pill todo">None applied yet</span></a>
+              <a class="card lift" href="#"><small>Documents</small><b class="num">2 / 3</b><span class="pill wait">IELTS pending</span></a>
+              <a class="card lift" href="#"><small>Next deadline</small><b>12 Jan</b><span class="pill wait">MEXT · in 28 days</span></a>
+            </div>
+            <div class="B-mine enter" data-for="consultant">
+              <a class="card lift" href="#"><small>Waiting</small><b class="num">2</b><span class="pill wait">Answer now</span></a>
+              <a class="card lift" href="#"><small>Active chats</small><b class="num">5</b><span class="pill ok">Live</span></a>
+              <a class="card lift" href="#"><small>Your rating</small><b class="num">4.9</b><span class="pill todo">37 sessions</span></a>
+            </div>
+            <div class="B-mine enter" data-for="admin">
+              <a class="card lift" href="#"><small>Transcripts</small><b class="num">2</b><span class="pill wait">To do</span></a>
+              <a class="card lift" href="#"><small>IELTS certificates</small><b class="num">1</b><span class="pill wait">To do</span></a>
+              <a class="card lift" href="#"><small>Open reports</small><b class="num">3</b><span class="pill wait">To do</span></a>
+            </div>
+            <div class="B-mine enter" data-for="guest">
+              <a class="card lift" href="#"><small>Step 1</small><b>Sign up</b><span class="pill todo">Free</span></a>
+              <a class="card lift" href="#"><small>Step 2</small><b>Add grades</b><span class="pill todo">GPA and IELTS</span></a>
+              <a class="card lift" href="#"><small>Step 3</small><b>Get matches</b><span class="pill todo">Programs and scholarships</span></a>
+            </div>
+          </div>
+          <div><div class="sec-h"><h2>Recommended for you</h2><a href="#">Edit preferences</a></div><div class="B-recos" data-slot="recos"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C · Focus -->
+    <section data-concept="C" aria-label="Concept C" hidden>
+      <div class="wrap">
+        <header class="C-head enter">
+          <div><span class="eyebrow"><i></i>Today</span><h1><span data-for="guest">Plan your study abroad</span><span data-for="student">4 things on your list</span><span data-for="consultant">2 students waiting</span><span data-for="admin">6 items to review</span></h1></div>
+          <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search programs</span></div>
+        </header>
+        <div class="C-grid">
+          <div class="enter">
+            <div class="card C-queue" data-for="student">
+              <div class="qh"><h2>Deadlines and to-dos</h2><span>Sorted by date</span></div>
+              <a class="q" href="#"><span class="when soon"><b>12</b><small>Jan</small></span><span><strong>MEXT Scholarship application</strong><small>Embassy of Japan · documents and essay</small></span><span class="pill wait">28 days</span></a>
+              <a class="q" href="#"><span class="when"><b>—</b><small>now</small></span><span><strong>IELTS certificate is being checked</strong><small>You can still save programs meanwhile</small></span><span class="pill wait">Pending</span></a>
+              <a class="q" href="#"><span class="when"><b>28</b><small>Feb</small></span><span><strong>Australia Awards round opens</strong><small>Australian Government</small></span><span class="pill todo">Later</span></a>
+              <a class="q" href="#"><span class="when"><b>—</b><small>any</small></span><span><strong>Talk to a consultant</strong><small>3 consultants online now</small></span><span class="go" style="color:var(--faint)">→</span></a>
+            </div>
+            <div class="card C-queue" data-for="consultant admin guest"><div class="qh"><h2 data-for="consultant">Your queue</h2><h2 data-for="admin">Review queue</h2><h2 data-for="guest">How it works</h2></div><div style="padding:0 20px 8px" data-slot="role"></div></div>
+          </div>
+          <div class="C-side enter">
+            <div class="sec-h" style="margin:0"><h2>Recommended for you</h2><a href="#">All</a></div>
+            <div class="C-side" data-slot="recos"></div>
+            <div class="card C-strip"><span><b>32,083</b> programs</span><span><b>284</b> universities</span><span><b>17</b> countries</span><span><b>4.8★</b> reviews</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    // fill the shared slots from the templates
+    $$('[data-slot="recos"]').forEach((s) => s.append(document.getElementById('t-recos').content.cloneNode(true)));
+    $$('[data-slot="role"]').forEach((s) => s.append(document.getElementById('t-role').content.cloneNode(true)));
+
+    function applyRole() {
+      const role = document.body.dataset.role;
+      $$('[data-for]').forEach((n) => { n.hidden = !n.dataset.for.split(' ').includes(role); });
+    }
+    function slide(seg) {
+      const on = seg.querySelector('[aria-pressed="true"]'), ind = seg.querySelector('.ind');
+      ind.style.setProperty('--x', on.offsetLeft + 'px'); ind.style.setProperty('--w', on.offsetWidth + 'px');
+    }
+    function replay(scope) {   // re-run the entrance of what just appeared
+      $$('.enter', scope).forEach((n) => { n.classList.remove('enter'); void n.offsetWidth; n.classList.add('enter'); });
+    }
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function countUp(scope) {
+      if (reduce) return;
+      $$('[data-count]', scope).forEach((n) => {
+        const end = +n.dataset.count, t0 = performance.now();
+        const tick = (t) => { const k = Math.min(1, (t - t0) / 1000), e = 1 - Math.pow(1 - k, 3);
+          n.textContent = Math.round(end * e).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      });
+    }
+    function setup(id, onPick) {
+      const seg = document.getElementById(id);
+      seg.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        $$('button', seg).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        slide(seg); onPick(b.dataset.v);
+      });
+      slide(seg);
+    }
+    setup('seg-concept', (v) => {
+      $$('[data-concept]').forEach((s) => { s.hidden = s.dataset.concept !== v; });
+      const shown = document.querySelector('[data-concept="' + v + '"]');
+      replay(shown); countUp(shown); scrollTo({ top: 0 });
+    });
+    setup('seg-role', (v) => { document.body.dataset.role = v; applyRole(); replay(document.querySelector('main section:not([hidden])')); });
+    applyRole();
+    countUp(document.querySelector('[data-concept="A"]'));
+    addEventListener('resize', () => { slide(document.getElementById('seg-concept')); slide(document.getElementById('seg-role')); });
+    document.fonts && document.fonts.ready.then(() => { slide(document.getElementById('seg-concept')); slide(document.getElementById('seg-role')); });
+  </script>
+</body>
+</html>

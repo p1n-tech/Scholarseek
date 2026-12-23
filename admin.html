@@ -3,115 +3,482 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin – ScholarSeek</title>
+  <title>Admin dashboard – ScholarSeek</title>
+  <meta name="theme-color" content="#F7F8FB" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* ============================================================
+       ScholarSeek · Admin (shared shell with admin_reports.html)
+       Motion: the header enters once, panels swap with a short rise, the nav pill slides,
+       numbers count up once, every control answers the pointer. Nothing moves on scroll.
+       ============================================================ */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --blue:#2563EB; --blue-dark:#1d4ed8; --blue-light:#DBEAFE; --text:#111827; --muted:#6B7280; --border:#E5E7EB; --green:#15803D; --red:#DC2626; }
-    [hidden] { display: none !important; }
-    body { font-family: 'Inter', sans-serif; color: var(--text); background: #F9FAFB; min-height: 100vh; }
-    a { color: var(--blue); }
+    :root {
+      --ink:#0B1220; --text:#1A2233; --muted:#5B6478; --faint:#8A93A6;
+      --line:#E3E7EF; --line-2:#EEF1F6; --ground:#F7F8FB; --surface:#fff; --field:#F3F5F9;
+      --brand:#2563EB; --brand-ink:#1D4ED8; --brand-tint:#EEF3FF; --brand-ring:rgba(37,99,235,.16);
+      --green:#15803D; --green-tint:#E8F7EE; --amber:#B45309; --amber-tint:#FEF4E2; --red:#DC2626; --red-tint:#FDECEC;
+      --r:12px; --r-lg:16px; --r-xl:20px;
+      --ease:cubic-bezier(.2,.8,.2,1); --ease-enter:cubic-bezier(.22,1,.36,1);
+      --m-in:150ms; --m-out:120ms; --m-press:90ms;
+      --shadow-1:0 1px 2px rgba(11,18,32,.04), 0 1px 1px rgba(11,18,32,.03);
+      --shadow-2:0 1px 2px rgba(11,18,32,.04), 0 8px 24px -6px rgba(11,18,32,.10);
+      --shadow-3:0 2px 4px rgba(11,18,32,.04), 0 24px 48px -12px rgba(11,18,32,.18);
+      --wrap:1240px; --gut:32px;
+    }
+    [hidden] { display:none !important; }
+    body { font-family:'Inter',system-ui,sans-serif; color:var(--text); background:var(--ground); min-height:100vh; -webkit-font-smoothing:antialiased; font-feature-settings:'cv11','ss01'; }
+    a { color:var(--brand); }
+    button, input, select, textarea { font:inherit; color:inherit; }
+    :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+    .wrap { width:100%; max-width:var(--wrap); margin:0 auto; padding-inline:var(--gut); }
+    .tnum { font-variant-numeric:tabular-nums; }
 
-    nav { display:flex; align-items:center; justify-content:space-between; padding:14px 40px; background:#fff; border-bottom:1px solid var(--border); }
-    .nav-logo { text-decoration:none; font-weight:800; letter-spacing:-0.5px; color:var(--text); }
-    .nav-logo span span { color: var(--blue); }
-    .nav-actions { display:flex; align-items:center; gap:10px; }
-    .nav-user { font-size:.85rem; font-weight:600; margin-right:6px; }
-    .btn-outline-sm { text-decoration:none; font-size:.85rem; font-weight:600; padding:8px 18px; border-radius:50px; border:1.5px solid #D1D5DB; color:var(--text); background:#fff; }
+    /* navbar (menu.js adds the links and the side menu) */
+    body > nav { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between; height:64px; padding:0 var(--gut); background:rgba(255,255,255,.8); backdrop-filter:saturate(1.4) blur(14px); -webkit-backdrop-filter:saturate(1.4) blur(14px); border-bottom:1px solid var(--line); }
+    .logo { text-decoration:none; font-weight:800; font-size:1.05rem; letter-spacing:-.4px; color:var(--ink); }
+    .logo span { color:var(--brand); }
+    .nav-actions { display:flex; align-items:center; gap:12px; }
+    .nav-user { font-size:.85rem; font-weight:600; }
+    .pill { text-decoration:none; font-size:.83rem; font-weight:600; padding:8px 18px; border-radius:50px; border:1px solid var(--line); color:var(--ink); background:#fff; transition:background-color var(--m-out) var(--ease), border-color var(--m-out) var(--ease); }
+    .pill:hover { background:#FAFBFD; border-color:#C9D0DD; transition-duration:var(--m-in); }
 
-    main { max-width: 900px; margin: 0 auto; padding: 32px 24px 64px; }
-    h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
-    .sub { color: var(--muted); margin-bottom: 24px; font-size: .95rem; }
-    h2 { font-size: 1.05rem; margin-bottom: 14px; }
+    /* header */
+    .head { position:relative; isolation:isolate; padding:40px 0 28px; border-bottom:1px solid var(--line); background:radial-gradient(900px 300px at 90% -40%, rgba(37,99,235,.10), transparent 62%), var(--ground); }
+    .head::before { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background-image:linear-gradient(var(--line-2) 1px, transparent 1px), linear-gradient(90deg, var(--line-2) 1px, transparent 1px); background-size:56px 56px; -webkit-mask-image:radial-gradient(ellipse 60% 100% at 80% 0%, #000 15%, transparent 70%); mask-image:radial-gradient(ellipse 60% 100% at 80% 0%, #000 15%, transparent 70%); }
+    .head-row { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; margin-bottom:12px; font-size:.75rem; font-weight:600; color:var(--brand-ink); }
+    .eyebrow i { width:6px; height:6px; border-radius:50%; background:var(--brand); box-shadow:0 0 0 4px var(--brand-ring); }
+    h1 { font-family:'Inter Tight','Inter',sans-serif; font-size:clamp(1.9rem, 3.4vw, 2.6rem); font-weight:600; letter-spacing:-.03em; line-height:1.05; color:var(--ink); }
+    .sub { margin-top:10px; color:var(--muted); font-size:.98rem; line-height:1.55; max-width:60ch; }
+    .head-actions { display:flex; gap:10px; flex-wrap:wrap; }
 
-    .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; }
-    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px; }
-    .full { grid-column: 1 / -1; }
-    label { display:block; font-size:.78rem; font-weight:500; margin-bottom:5px; }
-    input, textarea, select { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font:inherit; font-size:.9rem; outline:none; background:#fff; }
-    input:focus, textarea:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
-    .check { display:flex; align-items:center; gap:8px; font-size:.9rem; font-weight:500; }
-    .check input { width:auto; }
-    .hint { color:var(--muted); font-size:.8rem; margin-top:6px; }
+    /* buttons */
+    .btn { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 20px; background:var(--brand); color:#fff; border:1px solid var(--brand); border-radius:var(--r); font-weight:600; font-size:.9rem; text-decoration:none; cursor:pointer; white-space:nowrap; box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(29,78,216,.3);
+      transition:background-color var(--m-out) var(--ease), border-color var(--m-out) var(--ease), color var(--m-out) var(--ease), transform var(--m-out) var(--ease), box-shadow var(--m-out) var(--ease); }
+    .btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transition:transform var(--m-out) var(--ease); }
+    .btn-light { background:#fff; color:var(--ink); border-color:var(--line); box-shadow:var(--shadow-1); }
+    .btn-danger { background:#fff; color:var(--red); border-color:#F3C9C9; box-shadow:var(--shadow-1); }
+    @media (hover:hover) and (pointer:fine) {
+      .btn:hover:not(:disabled) { background:#1E55D6; border-color:#1E55D6; transform:translateY(-1px); transition-duration:var(--m-in); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px -4px rgba(37,99,235,.45); }
+      .btn:hover:not(:disabled) svg.arrow { transform:translateX(3px); transition-duration:var(--m-in); }
+      .btn-light:hover:not(:disabled) { background:#FAFBFD; border-color:#C9D0DD; box-shadow:var(--shadow-2); }
+      .btn-danger:hover:not(:disabled) { background:var(--red-tint); border-color:#EDB1B1; box-shadow:var(--shadow-1); }
+    }
+    .btn:active:not(:disabled) { transform:translateY(1px) scale(.985); transition-duration:var(--m-press); }
+    .btn:disabled { opacity:.55; cursor:default; }
+    .btn.sm { min-height:36px; padding:0 14px; font-size:.84rem; border-radius:10px; }
 
-    .row { border:1px dashed #D1D5DB; border-radius:10px; padding:14px; margin-bottom:12px; position:relative; }
-    .row .grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-    .remove { position:absolute; top:6px; right:10px; border:none; background:none; font-size:1.3rem; cursor:pointer; color:var(--muted); }
-    .remove:hover { color: var(--red); }
+    /* layout: side nav + content */
+    main { padding-top:28px; padding-bottom:96px; }
+    .shell { display:grid; grid-template-columns:232px minmax(0,1fr); gap:36px; align-items:start; }
+    .side { position:sticky; top:88px; }
+    .snav { position:relative; display:flex; flex-direction:column; gap:2px; }
+    .snav-h { margin:18px 10px 6px; font-size:.68rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); }
+    .snav-h:first-child { margin-top:0; }
+    .snav-ind { position:absolute; left:0; right:0; top:0; height:40px; border-radius:10px; background:var(--surface); box-shadow:var(--shadow-1), 0 0 0 1px var(--line); transform:translateY(var(--ind-y, 0)); transition:transform 240ms var(--ease); pointer-events:none; }
+    .snav-ind.no-anim { transition:none; }
+    .tab { position:relative; z-index:1; display:flex; align-items:center; gap:10px; width:100%; min-height:40px; padding:0 10px; border:none; border-radius:10px; background:none; color:var(--muted); font-size:.88rem; font-weight:500; text-align:left; text-decoration:none; cursor:pointer; transition:color var(--m-in) var(--ease), background-color var(--m-in) var(--ease); }
+    .tab:hover { color:var(--ink); background:rgba(11,18,32,.035); }
+    .tab.on { color:var(--ink); font-weight:600; background:none; }
+    .tab svg { flex:none; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; opacity:.85; }
+    .tab.on svg { color:var(--brand); opacity:1; }
+    .tab .cnt { margin-left:auto; min-width:22px; height:20px; padding:0 7px; display:inline-flex; align-items:center; justify-content:center; border-radius:50px; background:var(--amber-tint); color:var(--amber); font-size:.7rem; font-weight:700; font-variant-numeric:tabular-nums; animation:pop-in 220ms var(--ease-enter); }
+    .tab .ext { margin-left:auto; color:var(--faint); font-size:.8rem; }
 
-    .btn { padding:11px 22px; background:var(--blue); color:#fff; border:none; border-radius:50px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; }
-    .btn:hover { background: var(--blue-dark); }
-    .btn:disabled { opacity:.6; cursor:default; }
-    .btn-light { background:var(--blue-light); color:var(--blue-dark); }
-    .btn-light:hover { background:#BFDBFE; }
-    #msg { margin-top: 14px; font-size: .92rem; font-weight: 600; }
-    .ok { color: var(--green); }
-    .error { color: var(--red); }
-    @media (max-width: 640px) { nav { padding: 12px 16px; } }
+    /* cards and sections */
+    .panel { min-width:0; }
+    .panel-anim { animation:rise-in 320ms var(--ease-enter); }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); padding:24px; margin-bottom:16px; box-shadow:var(--shadow-1); }
+    .card-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    h2 { font-family:'Inter Tight','Inter',sans-serif; font-size:1.12rem; font-weight:600; letter-spacing:-.015em; color:var(--ink); }
+    .card-head p, .lead { color:var(--muted); font-size:.86rem; line-height:1.5; }
+    .lead { margin-top:4px; }
+    .sec-h { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:28px 0 12px; }
+    .sec-h:first-child { margin-top:0; }
+    .sec-h h2 { font-size:1rem; }
+    .sec-h span { color:var(--faint); font-size:.8rem; }
+
+    /* overview: stat tiles */
+    .tiles { display:grid; gap:12px; }
+    .tiles.t4 { grid-template-columns:repeat(4, minmax(0,1fr)); }
+    .tiles.t3 { grid-template-columns:repeat(3, minmax(0,1fr)); }
+    .tile { position:relative; display:flex; flex-direction:column; gap:6px; min-height:116px; padding:18px; background:var(--surface); border:1px solid var(--line); border-radius:14px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-1); transition:transform var(--m-out) var(--ease), border-color var(--m-out) var(--ease), box-shadow var(--m-out) var(--ease); }
+    a.tile { cursor:pointer; }
+    @media (hover:hover) and (pointer:fine) { a.tile:hover { transform:translateY(-2px); border-color:#C9D3E6; box-shadow:var(--shadow-2); transition-duration:180ms; } }
+    a.tile:active { transform:translateY(0) scale(.99); transition-duration:var(--m-press); }
+    .tile-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; font-size:.8rem; font-weight:500; color:var(--muted); }
+    .tile b { font-family:'Inter Tight','Inter',sans-serif; font-size:1.9rem; font-weight:600; letter-spacing:-.03em; line-height:1.05; color:var(--ink); font-variant-numeric:tabular-nums; }
+    .tile .foot { margin-top:auto; display:flex; align-items:center; gap:6px; font-size:.78rem; font-weight:600; color:var(--faint); }
+    .tile .foot svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transition:transform var(--m-out) var(--ease); }
+    a.tile:hover .foot svg { transform:translateX(3px); transition-duration:var(--m-in); }
+    .tile.todo .foot { color:var(--brand-ink); }
+    .tile.clear .foot { color:var(--green); }
+    .flag { flex:none; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; padding:2px 8px; border-radius:50px; font-size:.68rem; font-weight:700; }
+    .flag.todo { background:var(--amber-tint); color:var(--amber); }
+    .flag.ok { background:var(--green-tint); color:var(--green); }
+    .live { position:relative; width:8px; height:8px; border-radius:50%; background:#22C55E; }
+    .live::after { content:''; position:absolute; inset:-4px; border-radius:50%; border:2px solid #22C55E; opacity:0; animation:ring 2.4s linear infinite; }
+    .live.off { background:#CBD3E1; } .live.off::after { display:none; }
+    .bar { height:6px; margin-top:auto; border-radius:6px; background:var(--line-2); overflow:hidden; }
+    .bar i { display:block; height:100%; border-radius:6px; background:var(--brand); transform-origin:0 50%; transform:scaleX(var(--p, 0)); transition:transform 900ms var(--ease-enter); }
+    .links { display:flex; flex-wrap:wrap; gap:10px; }
+
+    /* forms */
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px; }
+    .full { grid-column:1 / -1; }
+    label, .lbl { display:block; margin-bottom:6px; font-size:.78rem; font-weight:600; color:var(--ink); }
+    input:not([type=checkbox]):not([type=file]), textarea, select { width:100%; min-height:42px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:.9rem; color:var(--ink); outline:none; transition:border-color 140ms var(--ease), box-shadow 140ms var(--ease); }
+    input:not([type=checkbox]):not([type=file]):hover, textarea:hover, select:hover { border-color:#CBD3E1; }
+    input:not([type=checkbox]):not([type=file]):focus, textarea:focus, select:focus { border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-ring); }
+    input::placeholder, textarea::placeholder { color:var(--faint); }
+    textarea { display:block; resize:vertical; line-height:1.5; }
+    select { appearance:none; -webkit-appearance:none; padding-right:34px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235B6478' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; cursor:pointer; }
+    /* checkbox: a custom box with a tick that grows in */
+    .check { position:relative; display:inline-flex; align-items:center; gap:10px; min-height:36px; margin:0; font-size:.88rem; font-weight:500; color:var(--text); cursor:pointer; }
+    .check input { position:absolute; opacity:0; pointer-events:none; }
+    .check::before { content:''; flex:none; width:18px; height:18px; border-radius:5px; border:1.5px solid #C3CBD9; background:#fff center / 12px no-repeat; transition:background-color 140ms var(--ease), border-color 140ms var(--ease); }
+    .check:has(input:checked)::before { background-color:var(--brand); border-color:var(--brand); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+    .check:has(input:focus-visible)::before { outline:2px solid var(--brand); outline-offset:2px; }
+    .check:hover::before { border-color:#9AA5B8; }
+    .check:has(input:checked):hover::before { border-color:var(--brand); }
+    .levels { display:flex; gap:20px; flex-wrap:wrap; }
+    .hint { color:var(--muted); font-size:.8rem; line-height:1.5; margin-top:6px; }
+    .note-box { margin-top:14px; padding:12px 14px; border-radius:var(--r); background:var(--brand-tint); color:var(--brand-ink); font-size:.84rem; line-height:1.5; }
+    .row { position:relative; padding:16px 16px 16px; margin-bottom:12px; border:1px solid var(--line); border-radius:var(--r); background:#FBFCFE; animation:rise-in 320ms var(--ease-enter); }
+    .row .grid { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; }
+    .row-h { display:flex; align-items:center; justify-content:space-between; margin:-4px 0 10px; font-size:.74rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--faint); }
+    .remove { width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:8px; background:none; font-size:1.2rem; line-height:1; cursor:pointer; color:var(--faint); transition:background-color var(--m-in) var(--ease), color var(--m-in) var(--ease), transform var(--m-press) var(--ease); }
+    .remove:hover { background:var(--red-tint); color:var(--red); }
+    .remove:active { transform:scale(.92); }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .chip { display:inline-flex; align-items:center; gap:2px; height:30px; padding:0 4px 0 12px; border-radius:50px; background:var(--brand-tint); color:var(--brand-ink); font-size:.82rem; font-weight:600; animation:pop-in 220ms var(--ease-enter); }
+    .chip button { width:24px; height:24px; border:none; border-radius:50%; background:none; color:inherit; cursor:pointer; font-size:1rem; line-height:1; transition:background-color var(--m-in) var(--ease); }
+    .chip button:hover { background:rgba(37,99,235,.14); }
+    .add-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .add-row input { flex:1; min-width:180px; }
+    .save-bar { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:4px; }
+    .msg { font-size:.88rem; font-weight:600; }
+    .msg:empty { display:none; }
+    .msg.ok, .msg.error { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:10px; animation:pop-in 220ms var(--ease-enter); }
+    .msg.ok { background:var(--green-tint); color:var(--green); }
+    .msg.error { background:var(--red-tint); color:var(--red); }
+    .card > .msg, .q-item .msg { margin-top:12px; }
+
+    /* bulk import */
+    .steps { list-style:none; counter-reset:s; display:grid; gap:14px; margin-top:4px; }
+    .steps li { counter-increment:s; position:relative; padding-left:40px; font-size:.9rem; line-height:1.6; color:var(--text); }
+    .steps li::before { content:counter(s); position:absolute; left:0; top:0; width:26px; height:26px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--ink); color:#fff; font-size:.76rem; font-weight:700; }
+    .steps code { font-size:.78rem; padding:1px 6px; border-radius:5px; background:var(--field); color:var(--ink); }
+    .steps .btn { margin-top:8px; }
+    .drop { position:relative; display:flex; align-items:center; gap:14px; margin-top:20px; padding:18px; border:1.5px dashed #C9D2E3; border-radius:var(--r-lg); background:#FBFCFE; cursor:pointer; transition:border-color var(--m-in) var(--ease), background-color var(--m-in) var(--ease); }
+    .drop:hover, .drop.over { border-color:var(--brand); background:var(--brand-tint); }
+    .drop input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    .drop:has(input:focus-visible) { outline:2px solid var(--brand); outline-offset:2px; }
+    .drop-ic { flex:none; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:12px; background:#fff; border:1px solid var(--line); color:var(--brand); }
+    .drop-ic svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .drop b { display:block; color:var(--ink); font-size:.92rem; }
+    .drop small { color:var(--muted); font-size:.8rem; font-weight:500; }
+    .bulk-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+    .bulk-h { margin:22px 0 8px; font-size:.92rem; font-weight:600; color:var(--ink); }
+    .tbl-wrap { border:1px solid var(--line); border-radius:var(--r); overflow:auto; }
+    .bulk-table { width:100%; border-collapse:collapse; font-size:.84rem; }
+    .bulk-table th, .bulk-table td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line-2); white-space:nowrap; }
+    .bulk-table tr:last-child td { border-bottom:none; }
+    .bulk-table th { font-size:.68rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--faint); background:#FBFCFE; }
+
+    /* review queues */
+    .q-intro { margin-bottom:16px; color:var(--muted); font-size:.9rem; line-height:1.55; }
+    .q-item { animation:rise-in 380ms var(--ease-enter) backwards; animation-delay:calc(min(var(--i, 0), 8) * 40ms); padding:20px; margin-bottom:12px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-1); }
+    .q-top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    .q-av { flex:none; width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--brand-tint); color:var(--brand-ink); font-weight:700; }
+    .q-who { flex:1; min-width:0; }
+    .q-who b { display:block; color:var(--ink); font-size:.95rem; }
+    .q-who span { color:var(--muted); font-size:.82rem; overflow-wrap:anywhere; }
+    .q-claim { text-align:right; }
+    .q-claim small { display:block; color:var(--faint); font-size:.72rem; font-weight:500; }
+    .q-claim b { font-family:'Inter Tight','Inter',sans-serif; font-size:1.4rem; font-weight:600; letter-spacing:-.02em; color:var(--ink); font-variant-numeric:tabular-nums; }
+    .q-meta { display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:1px solid var(--line-2); color:var(--muted); font-size:.82rem; }
+    .q-meta .file { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 12px; border:1px solid var(--line); border-radius:8px; color:var(--ink); font-weight:600; text-decoration:none; transition:border-color var(--m-in) var(--ease), background-color var(--m-in) var(--ease); }
+    .q-meta .file:hover { border-color:#BFD0FA; background:var(--brand-tint); color:var(--brand-ink); }
+    .q-meta .file svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .q-check { margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--ground); color:var(--muted); font-size:.82rem; line-height:1.5; }
+    .q-form { display:grid; grid-template-columns:180px minmax(0,1fr) auto; gap:12px; align-items:end; margin-top:14px; }
+    .q-form.no-score { grid-template-columns:minmax(0,1fr) auto; }
+    .q-btns { display:flex; gap:8px; }
+    .q-item.leaving { animation:leave 260ms var(--ease) forwards; }
+    .empty { display:flex; flex-direction:column; align-items:center; gap:10px; padding:48px 24px; text-align:center; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); color:var(--muted); font-size:.9rem; }
+    .empty .ic { width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--green-tint); color:var(--green); }
+    .empty .ic svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+    .empty b { color:var(--ink); font-size:1rem; }
+
+    /* skeleton */
+    .sk { display:block; height:10px; border-radius:6px; background:linear-gradient(90deg,#EEF1F6 0%,#F6F8FB 40%,#EEF1F6 80%) 0 0 / 300% 100%; animation:shimmer 1.4s linear infinite; }
+
+    .gate { max-width:520px; margin:32px auto; padding:32px; text-align:center; background:#fff; border:1px solid var(--line); border-radius:var(--r-xl); box-shadow:var(--shadow-2); line-height:1.6; }
+
+    @keyframes rise-in { from { opacity:0; transform:translateY(8px); } }
+    @keyframes pop-in { from { opacity:0; transform:scale(.9); } }
+    @keyframes leave { to { opacity:0; transform:translateX(12px); } }
+    @keyframes shimmer { to { background-position:-300% 0; } }
+    @keyframes ring { 0% { opacity:.7; transform:scale(.6); } 70%, 100% { opacity:0; transform:scale(1.5); } }
+
+    /* the header's entrance, once on load */
+    html.ss-enter .head [data-e] { opacity:0; }
+    html.ss-go .head [data-e] { opacity:1; animation:fade-up 560ms var(--ease-enter) backwards; animation-delay:var(--d, 0ms); }
+    @keyframes fade-up { from { opacity:0; transform:translateY(12px); } }
+
+    @media (max-width:1080px) { .tiles.t4 { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+    @media (max-width:900px) {
+      :root { --gut:20px; }
+      .head { padding:28px 0 22px; }
+      .shell { grid-template-columns:minmax(0,1fr); gap:18px; }
+      .side { position:static; margin-inline:calc(var(--gut) * -1); }
+      .snav { flex-direction:row; gap:6px; overflow-x:auto; padding:2px var(--gut) 6px; scrollbar-width:none; }
+      .snav::-webkit-scrollbar { display:none; }
+      .snav-h, .snav-ind { display:none; }
+      .tab { width:auto; flex:none; padding:0 12px; border:1px solid var(--line); background:#fff; white-space:nowrap; }
+      .tab.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+      .tab.on svg { color:#fff; }
+      .tab .cnt { margin-left:4px; }
+      .tiles.t3 { grid-template-columns:repeat(3, minmax(0,1fr)); }
+      .q-form, .q-form.no-score { grid-template-columns:minmax(0,1fr); }
+    }
+    @media (max-width:640px) {
+      body > nav { padding:0 14px; gap:10px; }
+      .nav-user { display:none; }
+      .tiles.t3, .tiles.t4 { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+      .card { padding:18px; }
+      .head-actions { width:100%; }
+      .head-actions .btn { flex:1; }
+      .q-claim { text-align:left; width:100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:1ms !important; animation-delay:0ms !important; transition-duration:1ms !important; transition-delay:0ms !important; }
+      .sk, .live::after { animation:none !important; }
+    }
   </style>
+  <script>
+    (function () {
+      var d = document.documentElement;
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      d.classList.add('ss-enter');
+      setTimeout(function () { if (!d.classList.contains('ss-go')) d.classList.remove('ss-enter'); }, 900);
+    })();
+  </script>
+  <script src="motion.js"></script>
 </head>
-<body>
+<body data-ss-noreveal>
   <nav>
-    <a href="index.html" class="nav-logo"><span>Scholar<span>Seek</span></span></a>
-    <div class="nav-actions" id="nav-actions">
-      <a href="admin_login.html" class="btn-outline-sm">Admin login</a>
-    </div>
+    <a href="index.html" class="logo">Scholar<span>Seek</span></a>
+    <div class="nav-actions" id="nav-actions"><a href="admin_login.html" class="pill">Admin login</a></div>
   </nav>
 
-  <main>
-    <h1>Add university data</h1>
-    <p class="sub">Fill in the university, its programs and any scholarships. Students will see it in search results right away.</p>
+  <header class="head">
+    <div class="wrap head-row">
+      <div>
+        <p class="eyebrow" data-e style="--d:0ms"><i aria-hidden="true"></i><span id="today">Admin</span></p>
+        <h1 data-e style="--d:60ms" id="hello">Admin dashboard</h1>
+        <p class="sub" data-e style="--d:140ms">Review what students sent in, and keep universities, programs and scholarships up to date.</p>
+      </div>
+      <div class="head-actions" data-e style="--d:220ms" id="head-actions" hidden>
+        <a class="btn btn-light" href="#bulk" id="qa-bulk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Import programs</a>
+        <a class="btn" href="#uni" id="qa-uni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add university</a>
+      </div>
+    </div>
+  </header>
 
-    <div class="card" id="gate" hidden><p id="gate-msg"></p></div>
+  <main class="wrap">
+    <div class="gate" id="gate" hidden><p id="gate-msg"></p></div>
 
-    <form id="uni-form" hidden>
-      <div class="card">
-        <h2>University</h2>
-        <div class="grid">
-          <div><label for="name">University name *</label><input id="name" maxlength="200" placeholder="e.g. Kyoto University" required /></div>
-          <div><label for="country">Country *</label><input id="country" list="country-list" maxlength="80" placeholder="e.g. Japan" required autocomplete="off" /><datalist id="country-list"></datalist></div>
-          <div><label for="city">City</label><input id="city" maxlength="100" placeholder="e.g. Kyoto" /></div>
-          <div><label for="website">Official website</label><input id="website" type="url" maxlength="300" placeholder="https://www.example.edu" /></div>
-          <div class="full"><label for="description">Description</label><textarea id="description" rows="2" maxlength="5000" placeholder="e.g. Japan's leading national university."></textarea></div>
-          <div class="full"><label for="notes">Admission notes</label><textarea id="notes" rows="2" maxlength="5000" placeholder="Application steps, documents, deadlines…"></textarea></div>
-          <div class="full"><label class="check"><input type="checkbox" id="partner" /> Partner university</label></div>
+    <div class="shell" id="panel" hidden>
+      <aside class="side" aria-label="Admin sections">
+        <div class="snav" id="snav">
+          <span class="snav-ind" id="snav-ind" aria-hidden="true"></span>
+          <button class="tab on" id="tab-ov" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+          <p class="snav-h">Review</p>
+          <button class="tab" id="tab-tr" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Transcripts<span class="cnt" data-cnt="transcripts_pending" hidden></span></button>
+          <button class="tab" id="tab-acc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Acceptance letters<span class="cnt" data-cnt="acceptances_pending" hidden></span></button>
+          <button class="tab" id="tab-ie" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>IELTS certificates<span class="cnt" data-cnt="ielts_pending" hidden></span></button>
+          <a class="tab" href="admin_reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg>Reports<span class="cnt" data-cnt="reports_open" hidden></span></a>
+          <p class="snav-h">Catalogue</p>
+          <button class="tab" id="tab-uni" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/></svg>University + programs</button>
+          <button class="tab" id="tab-opp" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Scholarship / program</button>
+          <button class="tab" id="tab-bulk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Bulk import</button>
+          <p class="snav-h">People</p>
+          <button class="tab" id="tab-con" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>Consultant account</button>
+        </div>
+      </aside>
+
+      <div class="panel">
+        <!-- ===== Overview ===== -->
+        <div id="ov-panel">
+          <div class="sec-h"><h2>Needs your review</h2><span id="ov-updated"></span></div>
+          <div class="tiles t4" id="stats-review"></div>
+          <div class="sec-h"><h2>Live now</h2></div>
+          <div class="tiles t3" id="stats-live"></div>
+          <div class="sec-h"><h2>People</h2></div>
+          <div class="tiles t3" id="stats-people"></div>
+          <div class="sec-h"><h2>Catalogue</h2></div>
+          <div class="tiles t4" id="stats-catalogue"></div>
+          <div class="sec-h"><h2>Shortcuts</h2></div>
+          <div class="links">
+            <a class="btn btn-light sm" href="universities.html">Search as a student <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-light sm" href="admin_reports.html">Manage user reports <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-light sm" href="index.html">Open the home page <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
         </div>
 
-        <div id="country-info" class="hint" hidden></div>
-        <div id="new-country" class="grid" style="margin-top:14px" hidden>
-          <div><label for="iso">Country ISO code * (2 letters)</label><input id="iso" maxlength="2" placeholder="e.g. JP" /></div>
-          <div><label for="living">Living cost / year (USD) *</label><input id="living" type="number" min="0" step="any" placeholder="e.g. 10000" /></div>
+        <!-- ===== University ===== -->
+        <form id="uni-form" hidden>
+          <div class="card">
+            <div class="card-head"><div><h2>University</h2><p class="lead">Fields with * are required.</p></div></div>
+            <div class="grid">
+              <div><label for="name">University name *</label><input id="name" maxlength="200" placeholder="e.g. Kyoto University" required /></div>
+              <div><label for="country">Country *</label><input id="country" list="country-list" maxlength="80" placeholder="e.g. Japan" required autocomplete="off" /></div>
+              <div><label for="city">City</label><input id="city" maxlength="100" placeholder="e.g. Kyoto" /></div>
+              <div><label for="website">Official website</label><input id="website" type="url" maxlength="300" placeholder="https://www.example.edu" /></div>
+              <div class="full"><label for="description">Description</label><textarea id="description" rows="2" maxlength="5000"></textarea></div>
+              <div class="full"><label for="notes">Admission notes</label><textarea id="notes" rows="2" maxlength="5000"></textarea></div>
+              <div class="full"><label class="check"><input type="checkbox" id="partner" /> Partner university</label></div>
+            </div>
+            <div id="country-info" class="note-box" hidden></div>
+            <div id="new-country" class="grid" style="margin-top:16px" hidden>
+              <div><label for="iso">Country ISO code * (2 letters)</label><input id="iso" maxlength="2" placeholder="e.g. JP" /></div>
+              <div><label for="living">Living cost / year (USD) *</label><input id="living" type="number" min="0" step="any" placeholder="e.g. 10000" /></div>
+            </div>
+          </div>
+          <div class="card"><div class="card-head"><div><h2>Programs *</h2><p class="lead">At least one program.</p></div></div><div id="programs"></div><button type="button" class="btn btn-light sm" id="add-program">+ Add program</button></div>
+          <div class="card"><div class="card-head"><div><h2>Scholarships at this university</h2><p class="lead">Optional.</p></div></div><div id="scholarships"></div><button type="button" class="btn btn-light sm" id="add-scholarship">+ Add scholarship</button></div>
+          <div class="save-bar"><button class="btn" type="submit" id="uni-save">Save university</button><div class="msg" id="uni-msg" role="status"></div></div>
+        </form>
+
+        <!-- ===== Scholarship / program ===== -->
+        <form id="opp-form" hidden>
+          <div class="card">
+            <div class="card-head"><div><h2>Scholarship or study program</h2><p class="lead">Students who match it see it on their dashboard.</p></div></div>
+            <div class="grid">
+              <div class="full"><label for="o-name">Name *</label><input id="o-name" maxlength="200" placeholder="e.g. Chevening Scholarships" /></div>
+              <div><label for="o-provider">Provider</label><input id="o-provider" maxlength="200" placeholder="e.g. UK Government" /></div>
+              <div>
+                <label for="o-type">Type *</label>
+                <select id="o-type">
+                  <option value="degree">Scholarship / new degree abroad</option>
+                  <option value="exchange">Student exchange</option>
+                  <option value="credit_transfer">Credit transfer</option>
+                  <option value="double_degree">Double degree</option>
+                </select>
+              </div>
+              <div class="full"><span class="lbl">Levels *</span>
+                <div class="levels">
+                  <label class="check"><input type="checkbox" name="level" value="Bachelor" /> Bachelor</label>
+                  <label class="check"><input type="checkbox" name="level" value="Master" /> Master</label>
+                  <label class="check"><input type="checkbox" name="level" value="Doctorate" /> Doctorate</label>
+                </div>
+              </div>
+              <div><label for="o-dest">Destination country *</label><input id="o-dest" list="country-list" maxlength="80" placeholder="Country or Multiple" autocomplete="off" /></div>
+              <div><label for="o-coverage">Coverage</label><input id="o-coverage" maxlength="200" placeholder="e.g. Tuition + living allowance" /></div>
+              <div class="full"><label class="check"><input type="checkbox" id="o-funded" checked /> Includes funding</label></div>
+              <div class="full">
+                <label for="o-nat">Eligible nationalities</label>
+                <div class="add-row"><input id="o-nat" list="country-list" placeholder="Add a country…" autocomplete="off" /><button type="button" class="btn btn-light" id="o-nat-add">Add</button></div>
+                <div class="chips" id="o-nat-chips"></div>
+                <div class="hint">Leave empty if the program is open to everyone.</div>
+              </div>
+              <div class="full"><label for="o-desc">Description</label><textarea id="o-desc" rows="2" maxlength="2000"></textarea></div>
+              <div class="full"><label for="o-site">Official website</label><input id="o-site" type="url" maxlength="300" placeholder="https://…" /></div>
+            </div>
+          </div>
+          <div class="save-bar"><button class="btn" type="submit" id="opp-save">Save program</button><div class="msg" id="opp-msg" role="status"></div></div>
+        </form>
+
+        <!-- ===== Consultant ===== -->
+        <form id="con-form" hidden>
+          <div class="card">
+            <div class="card-head"><div><h2>New consultant account</h2><p class="lead">The consultant signs in on the consultant login page.</p></div></div>
+            <div class="grid">
+              <div><label for="c-name">Full name *</label><input id="c-name" maxlength="100" placeholder="e.g. Dr. Sari Wulandari" /></div>
+              <div><label for="c-email">Email *</label><input id="c-email" type="email" maxlength="254" placeholder="name@scholarseek.id" autocomplete="off" /></div>
+              <div><label for="c-pass">Temporary password * (8+ characters)</label><input id="c-pass" type="text" maxlength="72" autocomplete="off" /></div>
+              <div class="full"><label for="c-desc">Expertise (shown to students)</label><textarea id="c-desc" rows="2" maxlength="1000" placeholder="e.g. Scholarships for Japan and South Korea, 6 years of advising"></textarea></div>
+            </div>
+            <div class="note-box">Share the temporary password privately. The consultant cannot change anything else on the site.</div>
+          </div>
+          <div class="save-bar"><button class="btn" type="submit" id="con-save">Create consultant</button><div class="msg" id="con-msg" role="status"></div></div>
+        </form>
+
+        <!-- ===== Acceptance letters ===== -->
+        <div id="acc-panel" hidden>
+          <p class="q-intro">A verified acceptance letter lets the student write a review of that university.</p>
+          <div id="acc-list"></div>
+        </div>
+
+        <!-- ===== Bulk import ===== -->
+        <div id="bulk-panel" hidden>
+          <div class="card">
+            <div class="card-head"><div><h2>Import programs from Excel or CSV</h2>
+              <p class="lead">For countries with no automatic data source. One row is one program: new universities are created, existing programs are updated.</p></div></div>
+            <ol class="steps">
+              <li><b>Download the template</b> and open it in Excel or Google Sheets.<br />
+                <a class="btn btn-light sm" href="/api/admin/import-template"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Download template (.csv)</a></li>
+              <li><b>Fill in one row per program.</b> Required: <code>university</code>, <code>country</code>, <code>major</code>,
+                <code>level</code> (Bachelor, Master or Doctorate). Optional: <code>tuition_per_year_usd</code> (leave empty if not
+                known: the program shows "Fee not listed"), <code>min_gpa</code>, <code>min_ielts</code>, <code>city</code>,
+                <code>university_website</code>, <code>course_url</code>, <code>fee_url</code>, <code>university_description</code>.
+                For a country that is not in the database yet, also fill <code>country_code</code> (2 letters, e.g. DE) and
+                <code>living_cost_year_usd</code>.</li>
+              <li><b>Save as .xlsx or .csv</b>, choose the file below and press <b>Check file</b>. Nothing is saved until you press <b>Import</b>.</li>
+            </ol>
+            <label class="drop" id="bulk-drop">
+              <span class="drop-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg></span>
+              <span><b id="bulk-name">Choose a file or drop it here</b><small>.xlsx or .csv, up to 5,000 rows</small></span>
+              <input type="file" id="bulk-file" accept=".xlsx,.csv,text/csv" aria-label="Choose an .xlsx or .csv file" />
+            </label>
+            <div class="bulk-actions">
+              <button class="btn btn-light" type="button" id="bulk-check">Check file</button>
+              <button class="btn" type="button" id="bulk-go" disabled>Import</button>
+              <div class="msg" id="bulk-msg" role="status"></div>
+            </div>
+            <div id="bulk-result"></div>
+          </div>
+        </div>
+
+        <!-- ===== IELTS ===== -->
+        <div id="ie-panel" hidden>
+          <p class="q-intro">Check each IELTS certificate, confirm the overall band score, then verify or reject. A verified score replaces the score in the student's profile.</p>
+          <div id="ie-list"></div>
+        </div>
+
+        <!-- ===== Transcripts ===== -->
+        <div id="tr-panel" hidden>
+          <p class="q-intro">Check each transcript, confirm the GPA, then verify or reject. Only verified GPAs are used to match programs.</p>
+          <div id="tr-list"></div>
         </div>
       </div>
-
-      <div class="card">
-        <h2>Programs *</h2>
-        <div id="programs"></div>
-        <button type="button" class="btn btn-light" id="add-program">+ Add program</button>
-      </div>
-
-      <div class="card">
-        <h2>Scholarships (optional)</h2>
-        <div id="scholarships"></div>
-        <button type="button" class="btn btn-light" id="add-scholarship">+ Add scholarship</button>
-      </div>
-
-      <button class="btn" type="submit" id="save-btn">Save university</button>
-      <div id="msg"></div>
-    </form>
+    </div>
   </main>
+  <datalist id="country-list"></datalist>
+  <script src="menu.js"></script>
 
   <script>
     const $ = (s) => document.querySelector(s);
-    // Build DOM safely: only textContent, never innerHTML.
+    const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     function el(tag, props, ...kids) {
       const e = document.createElement(tag);
       Object.assign(e, props || {});
       kids.flat().forEach((k) => e.append(k));
       return e;
     }
+    // Static, hard-coded icons only (never data from the server).
+    function svgIcon(paths) {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+      paths.forEach((d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); });
+      return s;
+    }
+    const ARROW = ['M5 12h14', 'M13 6l6 6-6 6'];
     async function api(path, opts) {
       const res = await fetch(path, opts);
       let data = {};
@@ -119,127 +486,422 @@
       return { status: res.status, data };
     }
     const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => ({ data: {} }));
     function gate(msg, link) {
-      const m = $('#gate-msg');
-      m.textContent = msg;
-      if (link) m.append(' ', el('a', { href: link.href, textContent: link.text }), '.');
+      $('#gate-msg').textContent = msg;
+      if (link) $('#gate-msg').append(' ', el('a', { href: link.href, textContent: link.text }), '.');
       $('#gate').hidden = false;
     }
-
     let countries = [];
+    const findCountry = (v) => countries.find((c) => c.name.toLowerCase() === v.trim().toLowerCase());
+
+    // the header enters once
+    requestAnimationFrame(() => { if (document.documentElement.classList.contains('ss-enter')) document.documentElement.classList.add('ss-go'); });
+    $('#today').textContent = 'Admin · ' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
     // ---------- access check ----------
     async function init() {
-      let me;
-      try { me = (await api('/api/me')).data; }
-      catch (e) { return gate('Cannot reach the server. Start it with "python server.py" and open http://127.0.0.1:8080/admin.html'); }
-
+      const me = (await api('/api/me').catch(() => ({ data: {} }))).data;
       if (me.loggedIn) {
         const box = $('#nav-actions');
         box.textContent = '';
-        const out = el('a', { href: '#', className: 'btn-outline-sm', textContent: 'Logout' });
+        const out = el('a', { href: '#', className: 'pill', textContent: 'Logout' });
         out.onclick = async (e) => { e.preventDefault(); await api('/api/logout', { method: 'POST', body: new URLSearchParams({}) }); location.href = 'admin_login.html'; };
         box.append(el('span', { className: 'nav-user', textContent: 'Hi, ' + me.user.name }), out);
       }
       if (!me.loggedIn) return gate('Please log in with an admin account.', { href: 'admin_login.html', text: 'Admin login' });
-      if (me.user.role !== 'admin') return gate('This page is only for admin accounts.', { href: 'universities.html', text: 'Go to university search' });
-
-      $('#uni-form').hidden = false;
-      const r = await api('/api/admin/countries');
-      if (r.data.ok) {
-        countries = r.data.countries;
-        $('#country-list').append(...countries.map((c) => el('option', { value: c.name })));
-      }
+      if (me.user.role !== 'admin') return gate('This page is only for admin accounts.', { href: 'admin_login.html', text: 'Admin login' });
+      const first = (me.user.name || '').trim().split(/\s+/)[0];
+      if (first) $('#hello').textContent = greeting() + ', ' + first.charAt(0).toUpperCase() + first.slice(1);
+      $('#panel').hidden = false;
+      $('#head-actions').hidden = false;
+      showTab(TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'ov', true);
+      await loadCountries();
       addProgram();
     }
+    function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
+    async function loadCountries() {
+      const r = await api('/api/admin/countries');
+      if (!r.data.ok) return;
+      countries = r.data.countries;
+      const list = $('#country-list');
+      list.textContent = '';
+      list.append(el('option', { value: 'Multiple' }), ...countries.map((c) => el('option', { value: c.name })));
+    }
 
-    // ---------- country: existing vs new ----------
+    // ---------- overview ----------
+    // [key, label, where it leads]
+    const GROUPS = {
+      review: [['transcripts_pending', 'Transcripts', 'tr'], ['acceptances_pending', 'Acceptance letters', 'acc'], ['ielts_pending', 'IELTS certificates', 'ie'], ['reports_open', 'Open reports', 'admin_reports.html']],
+      live: [['chats_pending', 'Chats waiting for a consultant'], ['chats_active', 'Active chats'], ['consultants_online', 'Consultants online']],
+      people: [['students', 'Students'], ['consultants', 'Consultants'], ['new_users', 'New users in 7 days']],
+      catalogue: [['universities', 'Universities'], ['partners', 'Partner universities'], ['programs', 'Programs'], ['opportunities', 'Scholarships and programs']],
+    };
+    let stats = null, counted = false;
+    async function loadStats() {
+      const { data } = await api('/api/admin/stats').catch(() => ({ data: {} }));
+      if (!data.ok) return null;
+      stats = data.stats;
+      document.querySelectorAll('[data-cnt]').forEach((c) => {           // pending counts on the side nav
+        const n = stats[c.dataset.cnt] || 0;
+        c.hidden = !n; c.textContent = n > 99 ? '99+' : n;
+      });
+      return stats;
+    }
+    function skeletonTiles(box, n) {
+      box.textContent = '';
+      for (let i = 0; i < n; i++) box.append(el('div', { className: 'tile' }, el('span', { className: 'sk', style: 'width:55%' }), el('span', { className: 'sk', style: 'width:35%;height:22px;margin-top:6px' })));
+    }
+    async function loadOverview() {
+      if (!stats) { skeletonTiles($('#stats-review'), 4); skeletonTiles($('#stats-live'), 3); skeletonTiles($('#stats-people'), 3); skeletonTiles($('#stats-catalogue'), 4); }
+      const s = await loadStats();
+      if (!s) { $('#stats-review').textContent = 'Could not load the statistics.'; return; }
+      $('#ov-updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const nums = [];
+      const num = (n) => { const b = el('b', { textContent: n.toLocaleString('en-US') }); nums.push([b, n]); return b; };
+
+      const review = $('#stats-review'); review.textContent = '';
+      GROUPS.review.forEach(([key, label, target]) => {
+        const n = s[key] || 0;
+        const t = el('a', { className: 'tile ' + (n ? 'todo' : 'clear'), href: target.endsWith('.html') ? target : '#' + target },
+          el('span', { className: 'tile-top' }, label, el('span', { className: 'flag ' + (n ? 'todo' : 'ok'), textContent: n ? 'To do' : 'Clear' })),
+          num(n),
+          el('span', { className: 'foot' }, n ? 'Review now' : 'Nothing waiting', svgIcon(ARROW)));
+        t.setAttribute('aria-label', label + ': ' + n + (n ? ' waiting. Review now' : ', nothing waiting'));
+        if (!target.endsWith('.html')) t.onclick = (e) => { e.preventDefault(); showTab(target); };
+        review.append(t);
+      });
+
+      const live = $('#stats-live'); live.textContent = '';
+      GROUPS.live.forEach(([key, label]) => {
+        const n = s[key] || 0;
+        live.append(el('div', { className: 'tile' }, el('span', { className: 'tile-top' }, label, el('span', { className: 'live' + (n ? '' : ' off'), ariaHidden: 'true' })), num(n)));
+      });
+
+      const people = $('#stats-people'); people.textContent = '';
+      GROUPS.people.forEach(([key, label]) => people.append(el('div', { className: 'tile' }, el('span', { className: 'tile-top' }, label), num(s[key] || 0))));
+
+      const cat = $('#stats-catalogue'); cat.textContent = '';
+      GROUPS.catalogue.forEach(([key, label]) => {
+        const t = el('div', { className: 'tile' }, el('span', { className: 'tile-top' }, label), num(s[key] || 0));
+        if (key === 'partners' && s.universities) {                     // share of universities that are partners
+          const i = el('i'); t.append(el('span', { className: 'bar', title: Math.round(100 * s.partners / s.universities) + '% of universities' }, i));
+          requestAnimationFrame(() => requestAnimationFrame(() => i.style.setProperty('--p', Math.min(1, s.partners / s.universities))));
+        }
+        cat.append(t);
+      });
+
+      if (!counted && !REDUCE) {                                       // the numbers count up once, on the first visit
+        counted = true;
+        const t0 = performance.now(), dur = 1000, ease = (t) => 1 - Math.pow(1 - t, 4);
+        nums.forEach(([b, n]) => { b.style.minWidth = (n.toLocaleString('en-US').length * 0.62) + 'em'; });
+        (function frame(now) {
+          const t = Math.min(1, (now - t0) / dur);
+          nums.forEach(([b, n]) => { b.textContent = Math.round(n * ease(t)).toLocaleString('en-US'); });
+          if (t < 1) requestAnimationFrame(frame);
+        })(t0);
+      }
+    }
+
+    // ---------- side nav: one white pill slides to the chosen section ----------
+    const TABS = { ov: 'ov-panel', tr: 'tr-panel', acc: 'acc-panel', ie: 'ie-panel', uni: 'uni-form', opp: 'opp-form', bulk: 'bulk-panel', con: 'con-form' };
+    const LOADERS = { ov: () => loadOverview(), tr: () => loadTranscripts(), acc: () => loadAcceptances(), ie: () => loadIelts() };
+    let current = '';
+    function moveInd(instant) {
+      const on = $('#tab-' + current), ind = $('#snav-ind');
+      if (!on || !on.offsetHeight) return;
+      ind.classList.toggle('no-anim', !!instant);
+      ind.style.height = on.offsetHeight + 'px';
+      ind.style.setProperty('--ind-y', on.offsetTop + 'px');
+    }
+    function showTab(which, instant) {
+      if (!TABS[which]) which = 'ov';
+      const changed = which !== current;
+      current = which;
+      Object.keys(TABS).forEach((t) => {
+        const p = $('#' + TABS[t]);
+        p.hidden = which !== t;
+        $('#tab-' + t).classList.toggle('on', which === t);
+        if (which === t) $('#tab-' + t).setAttribute('aria-current', 'page'); else $('#tab-' + t).removeAttribute('aria-current');
+      });
+      const panel = $('#' + TABS[which]);
+      if (changed && !instant) { panel.classList.remove('panel-anim'); void panel.offsetWidth; panel.classList.add('panel-anim'); }
+      moveInd(instant);
+      if (location.hash.slice(1) !== which) history.replaceState(null, '', which === 'ov' ? location.pathname : '#' + which);
+      if (LOADERS[which]) LOADERS[which]();
+      if (which !== 'ov' && !stats) loadStats();
+      if (!instant && changed && window.scrollY > 200) window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' });
+    }
+    Object.keys(TABS).forEach((t) => { $('#tab-' + t).onclick = () => showTab(t); });
+    // the panels animate themselves: keep motion.js's generic un-hide rise off them
+    Object.values(TABS).forEach((id) => $('#' + id).setAttribute('data-ss-own', ''));
+    window.addEventListener('hashchange', () => showTab(location.hash.slice(1) || 'ov'));
+    window.addEventListener('resize', () => moveInd(true));
+    $('#qa-uni').onclick = (e) => { e.preventDefault(); showTab('uni'); };
+    $('#qa-bulk').onclick = (e) => { e.preventDefault(); showTab('bulk'); };
+
+    // ---------- university form ----------
     function updateCountryInfo() {
-      const typed = $('#country').value.trim().toLowerCase();
-      const known = countries.find((c) => c.name.toLowerCase() === typed);
-      const info = $('#country-info');
-      info.hidden = !(typed && known);
-      if (known) info.textContent = 'Existing country: its living cost (' + money(known.living) + '/year) is reused.';
-      $('#new-country').hidden = !typed || !!known;
+      const typed = $('#country').value.trim();
+      const known = findCountry(typed);
+      const inDb = known && known.living !== null;
+      $('#country-info').hidden = !(typed && inDb);
+      if (inDb) $('#country-info').textContent = 'Existing country: its living cost (' + money(known.living) + '/year) is reused.';
+      $('#new-country').hidden = !typed || inDb;
     }
     $('#country').addEventListener('input', updateCountryInfo);
 
-    // ---------- repeatable rows ----------
-    function field(label, props) {
-      return el('div', {}, el('label', { textContent: label }), el('input', props));
-    }
-    function removable(row, container, keepOne) {
-      const x = el('button', { type: 'button', className: 'remove', title: 'Remove', textContent: '×' });
-      x.onclick = () => { if (!keepOne || container.children.length > 1) row.remove(); };
-      row.prepend(x);
+    let fieldSeq = 0;
+    const field = (label, props) => { const id = 'f' + (++fieldSeq); return el('div', {}, el('label', { textContent: label, htmlFor: id }), el('input', Object.assign({ id }, props))); };
+    function renumber(container, word) { [...container.children].forEach((r, i) => { const h = r.querySelector('.row-h span'); if (h) h.textContent = word + ' ' + (i + 1); }); }
+    function removable(row, container, keepOne, word) {
+      const x = el('button', { type: 'button', className: 'remove', title: 'Remove', textContent: '×', ariaLabel: 'Remove ' + word.toLowerCase() });
+      x.onclick = () => {
+        if (keepOne && container.children.length <= 1) return;
+        row.remove(); renumber(container, word);
+      };
+      row.prepend(el('div', { className: 'row-h' }, el('span'), x));
       container.append(row);
+      renumber(container, word);
     }
     function addProgram() {
-      const row = el('div', { className: 'row' }, el('div', { className: 'grid' },
+      removable(el('div', { className: 'row' }, el('div', { className: 'grid' },
         field('Major *', { name: 'major', maxLength: 120, placeholder: 'e.g. Computer Science' }),
-        field('Degree level', { name: 'degreeLevel', maxLength: 30, placeholder: 'Bachelor', value: 'Bachelor' }),
-        field('Tuition / year (USD) *', { name: 'tuition', type: 'number', min: 0, step: 'any', placeholder: 'e.g. 6500' }),
-        field('Min GPA (0–4)', { name: 'minGpa', type: 'number', min: 0, max: 4, step: '0.01', placeholder: 'e.g. 3.5' }),
-        field('Min IELTS (0–9)', { name: 'minIelts', type: 'number', min: 0, max: 9, step: '0.5', placeholder: 'e.g. 6.0' })));
-      removable(row, $('#programs'), true);
+        field('Degree level', { name: 'degreeLevel', maxLength: 30, value: 'Bachelor' }),
+        field('Tuition / year (USD) *', { name: 'tuition', type: 'number', min: 0, step: 'any' }),
+        field('Min GPA (0–4)', { name: 'minGpa', type: 'number', min: 0, max: 4, step: '0.01' }),
+        field('Min IELTS (0–9)', { name: 'minIelts', type: 'number', min: 0, max: 9, step: '0.5' }))), $('#programs'), true, 'Program');
     }
     function addScholarship() {
-      const row = el('div', { className: 'row' }, el('div', { className: 'grid' },
-        field('Name *', { name: 'name', maxLength: 200, placeholder: 'e.g. MEXT Scholarship' }),
+      removable(el('div', { className: 'row' }, el('div', { className: 'grid' },
+        field('Name *', { name: 'name', maxLength: 200 }),
         field('Coverage', { name: 'coverage', maxLength: 100, placeholder: 'e.g. Full tuition + stipend' }),
         field('Amount (USD)', { name: 'amount', type: 'number', min: 0, step: 'any' }),
         field('Min GPA', { name: 'minGpa', type: 'number', min: 0, max: 4, step: '0.01' }),
         field('Deadline', { name: 'deadline', type: 'date' }),
-        field('Details', { name: 'details', maxLength: 2000 })));
-      removable(row, $('#scholarships'), false);
+        field('Details', { name: 'details', maxLength: 2000 }))), $('#scholarships'), false, 'Scholarship');
     }
     $('#add-program').onclick = addProgram;
     $('#add-scholarship').onclick = addScholarship;
+    const readRow = (row) => { const o = {}; row.querySelectorAll('input').forEach((i) => { o[i.name] = i.value.trim(); }); return o; };
 
-    // Read all inputs of a row into an object keyed by input name.
-    function readRow(row) {
-      const out = {};
-      row.querySelectorAll('input').forEach((i) => { out[i.name] = i.value.trim(); });
-      return out;
-    }
-
-    // ---------- submit ----------
     $('#uni-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const msg = $('#msg');
+      const msg = $('#uni-msg'), btn = $('#uni-save');
       const payload = {
-        name: $('#name').value, country: $('#country').value, city: $('#city').value,
-        website: $('#website').value, description: $('#description').value,
-        admissionNotes: $('#notes').value, partner: $('#partner').checked,
+        name: $('#name').value, country: $('#country').value, city: $('#city').value, website: $('#website').value,
+        description: $('#description').value, admissionNotes: $('#notes').value, partner: $('#partner').checked,
         isoCode: $('#iso').value, livingCost: $('#living').value,
         programs: [...document.querySelectorAll('#programs .row')].map(readRow),
-        // skip scholarship rows left completely blank
         scholarships: [...document.querySelectorAll('#scholarships .row')].map(readRow).filter((r) => Object.values(r).some(Boolean)),
       };
-      const btn = $('#save-btn');
-      btn.disabled = true;
-      msg.className = ''; msg.textContent = 'Saving…';
-      const { data } = await api('/api/admin/university', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-      }).catch(() => ({ data: {} }));
+      btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Saving…';
+      const { data } = await post('/api/admin/university', payload);
       btn.disabled = false;
-
-      if (!data.ok) { msg.className = 'error'; msg.textContent = data.error || 'Could not save. Is the server running?'; return; }
-
-      msg.className = 'ok';
-      msg.textContent = 'Saved “' + payload.name.trim() + '” (ID ' + data.id + '). Students can now find it in search.';
-      // refresh the country list (a new country may have been created) and clear the form
-      const r = await api('/api/admin/countries');
-      if (r.data.ok) {
-        countries = r.data.countries;
-        $('#country-list').textContent = '';
-        $('#country-list').append(...countries.map((c) => el('option', { value: c.name })));
-      }
+      if (!data.ok) { msg.className = 'msg error'; msg.textContent = data.error || 'Could not save. Is the server running?'; return; }
+      msg.className = 'msg ok';
+      msg.textContent = 'Saved “' + payload.name.trim() + '” (ID ' + data.id + ').';
+      await loadCountries();
       $('#uni-form').reset();
       $('#programs').textContent = ''; $('#scholarships').textContent = '';
-      addProgram();
-      updateCountryInfo();
+      addProgram(); updateCountryInfo(); stats = null;
     });
+
+    // ---------- scholarship / program form ----------
+    let nationalities = [];
+    function drawChips() {
+      const box = $('#o-nat-chips');
+      box.textContent = '';
+      nationalities.forEach((n) => {
+        const x = el('button', { type: 'button', textContent: '×', title: 'Remove ' + n, ariaLabel: 'Remove ' + n });
+        x.onclick = () => { nationalities = nationalities.filter((v) => v !== n); drawChips(); };
+        box.append(el('span', { className: 'chip' }, n, x));
+      });
+    }
+    function addNationality() {
+      const c = findCountry($('#o-nat').value);
+      if (!c) { $('#opp-msg').className = 'msg error'; $('#opp-msg').textContent = 'Choose a country from the list.'; return; }
+      if (!nationalities.includes(c.name)) nationalities.push(c.name);
+      $('#o-nat').value = ''; $('#opp-msg').textContent = ''; $('#opp-msg').className = 'msg'; drawChips();
+    }
+    $('#o-nat-add').onclick = addNationality;
+    $('#o-nat').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addNationality(); } });
+
+    $('#opp-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = $('#opp-msg'), btn = $('#opp-save');
+      const payload = {
+        name: $('#o-name').value, provider: $('#o-provider').value, type: $('#o-type').value,
+        funded: $('#o-funded').checked, levels: [...document.querySelectorAll('input[name=level]:checked')].map((i) => i.value),
+        destination: $('#o-dest').value, nationalities, coverage: $('#o-coverage').value,
+        description: $('#o-desc').value, website: $('#o-site').value,
+      };
+      btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Saving…';
+      const { data } = await post('/api/admin/opportunity', payload);
+      btn.disabled = false;
+      if (!data.ok) { msg.className = 'msg error'; msg.textContent = data.error || 'Could not save. Is the server running?'; return; }
+      msg.className = 'msg ok';
+      msg.textContent = 'Saved “' + payload.name.trim() + '”. Students who match it will see it on their dashboard.';
+      $('#opp-form').reset(); nationalities = []; drawChips(); stats = null;
+    });
+
+    // ---------- consultant form ----------
+    $('#con-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = $('#con-msg'), btn = $('#con-save');
+      const payload = { name: $('#c-name').value, email: $('#c-email').value, password: $('#c-pass').value, description: $('#c-desc').value };
+      btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Saving…';
+      const { data } = await post('/api/admin/consultant', payload);
+      btn.disabled = false;
+      if (!data.ok) { msg.className = 'msg error'; msg.textContent = data.error || 'Could not save. Is the server running?'; return; }
+      msg.className = 'msg ok';
+      msg.textContent = 'Created consultant “' + payload.name.trim() + '”. They can now log in on the consultant login page.';
+      $('#con-form').reset(); stats = null;
+    });
+
+    // ---------- review queues (transcripts, IELTS, acceptance letters) ----------
+    function queueSkeleton(box) {
+      box.textContent = '';
+      for (let i = 0; i < 2; i++) box.append(el('div', { className: 'q-item' }, el('div', { className: 'q-top' },
+        el('span', { className: 'sk', style: 'width:40px;height:40px;border-radius:50%' }),
+        el('div', { className: 'q-who', style: 'display:grid;gap:8px' }, el('span', { className: 'sk', style: 'width:40%' }), el('span', { className: 'sk', style: 'width:28%' })))));
+    }
+    function allClear(box, what) {
+      box.textContent = '';
+      box.append(el('div', { className: 'empty' }, el('span', { className: 'ic' }, svgIcon(['M5 12.5l4.5 4.5L19 7.5'])),
+        el('b', { textContent: 'All clear' }), el('span', { textContent: 'No ' + what + ' are waiting for review.' })));
+    }
+    // One item in a queue. `score` is optional: { label, input }.
+    function queueItem(t, opts) {
+      const msg = el('div', { className: 'msg', role: 'status' });
+      const note = el('input', { maxLength: 500, placeholder: 'Note to the student (optional)', ariaLabel: 'Note to ' + t.student });
+      const ok = el('button', { type: 'button', className: 'btn', textContent: opts.okLabel || 'Verify' });
+      const no = el('button', { type: 'button', className: 'btn btn-danger', textContent: 'Reject' });
+      const item = el('div', { className: 'q-item' });
+      item.style.setProperty('--i', opts.index || 0);
+      const review = async (decision) => {
+        ok.disabled = no.disabled = true;
+        const { data: r } = await post(opts.url, Object.assign({ id: t.id, decision, note: note.value }, opts.extra ? opts.extra() : {}));
+        if (r.ok) {                                         // the item slides away, then the queue reloads
+          if (REDUCE) opts.reload(); else { item.classList.add('leaving'); setTimeout(opts.reload, 240); }
+          loadStats();
+        } else { ok.disabled = no.disabled = false; msg.className = 'msg error'; msg.textContent = r.error || 'Could not save.'; }
+      };
+      ok.onclick = () => review('verified'); no.onclick = () => review('rejected');
+      const top = el('div', { className: 'q-top' },
+        el('span', { className: 'q-av', textContent: (t.student || '?').trim().charAt(0).toUpperCase(), ariaHidden: 'true' }),
+        el('div', { className: 'q-who' }, el('b', { textContent: t.student }), el('span', { textContent: t.email })));
+      if (opts.claim) top.append(el('div', { className: 'q-claim' }, el('small', { textContent: opts.claim[0] }), el('b', { textContent: opts.claim[1] })));
+      const file = el('a', { className: 'file', href: opts.fileUrl, target: '_blank', rel: 'noopener' }, svgIcon(['M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z', 'M14 3v6h6']), opts.fileLabel + ' ↗');
+      item.append(top, el('div', { className: 'q-meta' }, file, el('span', { textContent: (opts.metaText ? opts.metaText + ' · ' : '') + 'Uploaded ' + new Date(t.at).toLocaleDateString() + ' · ' + t.file })));
+      if (opts.checkText) item.append(el('p', { className: 'q-check', textContent: opts.checkText }));
+      const formRow = el('div', { className: 'q-form' + (opts.score ? '' : ' no-score') });
+      if (opts.score) formRow.append(el('div', {}, el('label', { textContent: opts.score.label }), opts.score.input));
+      formRow.append(el('div', {}, el('label', { textContent: 'Note' }), note), el('div', { className: 'q-btns' }, ok, no));
+      item.append(formRow, msg);
+      return item;
+    }
+
+    async function loadTranscripts() {
+      const box = $('#tr-list');
+      if (!box.children.length) queueSkeleton(box);
+      const { data } = await api('/api/admin/transcripts?status=pending').catch(() => ({ data: {} }));
+      box.textContent = '';
+      if (!data.ok) { box.append(el('div', { className: 'msg error', textContent: data.error || 'Could not load transcripts.' })); return; }
+      if (!data.items.length) return allClear(box, 'transcripts');
+      data.items.forEach((t, index) => {
+        const gpa = el('input', { type: 'number', min: 0, max: 4, step: '0.01', value: t.gpa.toFixed(2) });
+        box.append(queueItem(t, { url: '/api/admin/transcript/review', reload: loadTranscripts, extra: () => ({ verifiedGpa: gpa.value }),
+          claim: ['Claimed GPA', t.gpa.toFixed(2)], score: { label: 'Verified GPA', input: gpa },
+          fileUrl: '/api/admin/transcript-file?id=' + t.id, fileLabel: 'Open transcript', index }));
+      });
+    }
+
+    async function loadIelts() {
+      const box = $('#ie-list');
+      if (!box.children.length) queueSkeleton(box);
+      const { data } = await api('/api/admin/ielts').catch(() => ({ data: {} }));
+      box.textContent = '';
+      if (!data.ok) { box.append(el('div', { className: 'msg error', textContent: data.error || 'Could not load IELTS certificates.' })); return; }
+      if (!data.items.length) return allClear(box, 'IELTS certificates');
+      data.items.forEach((t, index) => {
+        const score = el('input', { type: 'number', min: 0, max: 9, step: '0.5', value: t.score.toFixed(1) });
+        box.append(queueItem(t, { url: '/api/admin/ielts/review', reload: loadIelts, extra: () => ({ verifiedScore: score.value }),
+          claim: ['Claimed band', t.score.toFixed(1)], score: { label: 'Verified band score', input: score },
+          fileUrl: '/api/admin/ielts-file?id=' + t.id, fileLabel: 'Open certificate', index }));
+      });
+    }
+
+    async function loadAcceptances() {
+      const box = $('#acc-list');
+      if (!box.children.length) queueSkeleton(box);
+      const { data } = await api('/api/admin/acceptances').catch(() => ({ data: {} }));
+      box.textContent = '';
+      if (!data.ok) { box.append(el('div', { className: 'msg error', textContent: data.error || 'Could not load acceptance letters.' })); return; }
+      if (!data.items.length) return allClear(box, 'acceptance letters');
+      data.items.forEach((t, index) => {
+        box.append(queueItem(t, { url: '/api/admin/acceptance/review', index, reload: loadAcceptances, okLabel: 'Verify admission',
+          metaText: t.program + ' at ' + t.university,
+          checkText: 'Check that the student name, the university and the program on the letter match, and that it looks like an official offer.',
+          fileUrl: '/api/admin/acceptance-file?id=' + t.id, fileLabel: 'Open letter' }));
+      });
+    }
+
+    // ---------- bulk import (Excel / CSV) ----------
+    async function bulkSend(mode) {
+      const f = $('#bulk-file').files[0];
+      const msg = $('#bulk-msg');
+      if (!f) { msg.className = 'msg error'; msg.textContent = 'Choose an .xlsx or .csv file first.'; return null; }
+      const fd = new FormData();
+      fd.append('file', f); fd.append('mode', mode);
+      $('#bulk-check').disabled = $('#bulk-go').disabled = true;
+      msg.className = 'msg'; msg.textContent = mode === 'import' ? 'Importing…' : 'Checking the file…';
+      const { data } = await api('/api/admin/import-programs', { method: 'POST', body: fd }).catch(() => ({ data: {} }));
+      $('#bulk-check').disabled = false;
+      if (!data.ok) { msg.className = 'msg error'; msg.textContent = data.error || 'Could not read the file. Is the server running?'; return null; }
+      return data;
+    }
+    const drop = $('#bulk-drop');
+    ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.add('over')));
+    ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
+    $('#bulk-file').onchange = () => {
+      const f = $('#bulk-file').files[0];
+      $('#bulk-name').textContent = f ? f.name : 'Choose a file or drop it here';
+      $('#bulk-go').disabled = true; $('#bulk-result').textContent = ''; $('#bulk-msg').textContent = ''; $('#bulk-msg').className = 'msg';
+    };
+    const table = (head, rows) => el('div', { className: 'tbl-wrap' }, el('table', { className: 'bulk-table' },
+      el('tr', {}, head.map((t) => el('th', { textContent: t }))), rows.map((r) => el('tr', {}, r.map((t) => el('td', { textContent: t }))))));
+    $('#bulk-check').onclick = async () => {
+      const data = await bulkSend('preview');
+      const box = $('#bulk-result');
+      box.textContent = '';
+      if (!data) return;
+      const p = data.preview, msg = $('#bulk-msg');
+      msg.className = p.valid ? 'msg ok' : 'msg error';
+      msg.textContent = p.valid
+        ? p.valid + ' of ' + p.rows + ' rows are ready: ' + p.universities + ' universit' + (p.universities === 1 ? 'y' : 'ies')
+          + (p.newCountries.length ? ', new countries: ' + p.newCountries.join(', ') : '') + '. Press Import to save them.'
+        : 'No row can be imported yet. Fix the problems below and check again.';
+      if (p.cut) box.append(el('p', { className: 'hint', textContent: 'Only the first 5,000 rows were read. Split the file to import the rest.' }));
+      if (p.errorCount) box.append(el('h3', { className: 'bulk-h', textContent: p.errorCount + ' row' + (p.errorCount === 1 ? '' : 's') + ' will be skipped' }),
+        table(['Row', 'Problem'], p.errors.map((e) => [e.row, e.message])));
+      if (p.sample.length) box.append(el('h3', { className: 'bulk-h', textContent: 'First rows that will be imported' }),
+        table(['Row', 'University', 'Country', 'Major', 'Level', 'Tuition / yr'], p.sample.map((g) => [g.row, g.university, g.country, g.major, g.level,
+          g.tuition == null ? 'Fee not listed' : money(g.tuition)])));
+      $('#bulk-go').disabled = !p.valid;
+    };
+    $('#bulk-go').onclick = async () => {
+      const data = await bulkSend('import');
+      if (!data) return;
+      const r = data.imported, msg = $('#bulk-msg');
+      msg.className = 'msg ok';
+      msg.textContent = 'Imported: ' + r.programs + ' programs, ' + r.universities + ' new universit' + (r.universities === 1 ? 'y' : 'ies')
+        + (r.countries ? ', ' + r.countries + ' new countr' + (r.countries === 1 ? 'y' : 'ies') : '')
+        + (r.skipped ? ' (' + r.skipped + ' rows with problems were skipped)' : '') + '. They are searchable right away.';
+      $('#bulk-result').textContent = '';
+      $('#bulk-file').value = ''; $('#bulk-name').textContent = 'Choose a file or drop it here';
+      $('#bulk-go').disabled = true; stats = null;
+    };
 
     init();
   </script>

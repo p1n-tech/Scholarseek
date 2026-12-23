@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report a problem – ScholarSeek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --blue:#2563EB; --blue-dark:#1d4ed8; --blue-light:#E8F0FE; --ink:#0B1220; --muted:#6B7280; --border:#E6EAF2; --green:#15803D; --red:#DC2626; }
+    [hidden] { display:none !important; }
+    body { font-family:'Inter',sans-serif; color:var(--ink); background:#F6F8FC; min-height:100vh; -webkit-font-smoothing:antialiased; }
+    a { color:var(--blue); }
+    nav { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between; height:64px; padding:0 40px; background:rgba(255,255,255,.82); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+    .logo { text-decoration:none; font-weight:800; font-size:1.05rem; letter-spacing:-.4px; color:var(--ink); }
+    .logo span { color:var(--blue); }
+    .nav-actions { display:flex; align-items:center; gap:12px; }
+    .nav-user { font-size:.85rem; font-weight:600; }
+    .pill { text-decoration:none; font-size:.83rem; font-weight:600; padding:8px 18px; border-radius:50px; border:1.5px solid var(--border); color:var(--ink); background:#fff; }
+    main { max-width:780px; margin:0 auto; padding:30px 24px 80px; }
+    h1 { font-size:1.8rem; font-weight:800; letter-spacing:-.6px; }
+    .sub { color:var(--muted); margin:6px 0 22px; font-size:.95rem; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:20px; padding:26px; margin-bottom:20px; box-shadow:0 10px 30px rgba(15,23,42,.05); }
+    h2 { font-size:1.08rem; margin-bottom:14px; }
+    label { display:block; font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+    .field { margin-bottom:16px; }
+    input[type=text], select, textarea { width:100%; padding:12px 14px; border:1.5px solid transparent; border-radius:12px; background:#F3F5FA; font:inherit; font-size:.92rem; color:var(--ink); outline:none; transition:all .18s; }
+    textarea { min-height:130px; resize:vertical; }
+    input:focus, select:focus, textarea:focus { background:#fff; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.12); }
+    .drop { display:flex; align-items:center; gap:12px; padding:14px; border:1.5px dashed #C9D3EA; border-radius:14px; background:#FAFBFE; font-size:.88rem; color:var(--muted); }
+    .drop input { font-size:.82rem; }
+    .thumbs { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .thumbs img { width:84px; height:84px; object-fit:cover; border-radius:12px; border:1px solid var(--border); }
+    .btn { padding:12px 28px; background:var(--blue); color:#fff; border:none; border-radius:50px; font:inherit; font-weight:700; font-size:.92rem; cursor:pointer; box-shadow:0 8px 20px rgba(37,99,235,.25); }
+    .btn:hover { background:var(--blue-dark); }
+    .btn:disabled { opacity:.6; cursor:default; }
+    .msg { margin-top:14px; font-size:.9rem; font-weight:600; }
+    .ok { color:var(--green); } .error { color:var(--red); }
+    .rep { padding:16px 0; border-bottom:1px solid #EEF1F7; }
+    .rep:last-child { border-bottom:none; }
+    .rep b { font-size:.98rem; }
+    .meta { color:var(--muted); font-size:.78rem; margin:3px 0 8px; }
+    .rep p { font-size:.9rem; line-height:1.55; white-space:pre-wrap; }
+    .badge { display:inline-block; margin-left:8px; padding:2px 10px; border-radius:50px; font-size:.68rem; font-weight:700; background:#FFF1CC; color:#8A5A00; vertical-align:middle; }
+    .badge.in_progress { background:var(--blue-light); color:var(--blue-dark); } .badge.resolved { background:#D3F1DF; color:var(--green); }
+    .reply { margin-top:10px; padding:12px 14px; border-radius:12px; background:#F6F8FC; font-size:.86rem; line-height:1.5; }
+    .reply b { display:block; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:3px; }
+    .empty { color:var(--muted); font-size:.9rem; padding:8px 0; }
+    @media (max-width:640px) { nav { padding:0 16px; } .card { padding:20px; } }
+  </style>
+  <script src="motion.js"></script>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">Scholar<span>Seek</span></a>
+    <div class="nav-actions" id="nav-actions"><a href="login.html" class="pill">Login</a></div>
+  </nav>
+  <main>
+    <h1>Report a problem</h1>
+    <p class="sub">Tell us what went wrong while using ScholarSeek. Screenshots help a lot.</p>
+    <div class="card" id="gate" hidden><p id="gate-msg"></p></div>
+    <div id="app" hidden>
+      <form class="card" id="form">
+        <h2>New report</h2>
+        <div class="field"><label for="category">What is it about?</label>
+          <select id="category"><option value="">Choose…</option><option value="bug">Something is not working</option><option value="account">Login or account</option><option value="data">Wrong or missing information</option><option value="chat">Chat or consultation</option><option value="suggestion">Suggestion</option><option value="other">Other</option></select></div>
+        <div class="field"><label for="subject">Subject</label><input type="text" id="subject" maxlength="120" placeholder="Short summary, e.g. Search shows no results" /></div>
+        <div class="field"><label for="description">What happened?</label><textarea id="description" maxlength="2000" placeholder="Which page were you on, what did you do, and what did you expect to happen?"></textarea></div>
+        <div class="field"><label>Screenshots (optional, up to 3 images)</label>
+          <div class="drop"><input type="file" id="images" accept="image/png,image/jpeg,image/webp" multiple /> PNG, JPG or WebP, up to 3 MB each</div>
+          <div class="thumbs" id="thumbs"></div></div>
+        <button class="btn" type="submit" id="send">Send report</button>
+        <div class="msg" id="msg"></div>
+      </form>
+      <div class="card"><h2>My reports</h2><div id="list"><p class="empty">Loading…</p></div></div>
+    </div>
+  </main>
+  <script src="menu.js"></script>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    function el(tag, props, ...kids) {
+      const e = document.createElement(tag);
+      Object.assign(e, props || {});
+      kids.flat().forEach((k) => e.append(k));
+      return e;
+    }
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      let data = {};
+      try { data = await res.json(); } catch (e) { /* non-JSON */ }
+      return { status: res.status, data };
+    }
+    const CATS = { bug: 'Something is not working', account: 'Login or account', data: 'Wrong or missing information', chat: 'Chat or consultation', suggestion: 'Suggestion', other: 'Other' };
+    const STATUS = { open: 'Received', in_progress: 'In progress', resolved: 'Resolved' };
+
+    $('#images').addEventListener('change', () => {
+      const box = $('#thumbs');
+      box.textContent = '';
+      [...$('#images').files].forEach((f) => box.append(el('img', { src: URL.createObjectURL(f), alt: f.name })));
+    });
+
+    async function loadList() {
+      const { data } = await api('/api/reports').catch(() => ({ data: {} }));
+      const box = $('#list');
+      box.textContent = '';
+      if (!data.ok || !data.reports.length) { box.append(el('p', { className: 'empty', textContent: 'You have not sent any reports yet.' })); return; }
+      data.reports.forEach((r) => {
+        const item = el('div', { className: 'rep' },
+          el('b', { textContent: r.subject }), el('span', { className: 'badge ' + r.status, textContent: STATUS[r.status] }),
+          el('div', { className: 'meta', textContent: CATS[r.category] + ' · ' + new Date(r.at).toLocaleString() }),
+          el('p', { textContent: r.description }));
+        if (r.images.length) item.append(el('div', { className: 'thumbs' }, r.images.map((id) => el('a', { href: '/api/report-image?id=' + id, target: '_blank', rel: 'noopener' }, el('img', { src: '/api/report-image?id=' + id, alt: 'Attachment' })))));
+        if (r.note) item.append(el('div', { className: 'reply' }, el('b', { textContent: 'Reply from the ScholarSeek team' }), r.note));
+        box.append(item);
+      });
+    }
+
+    $('#form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = $('#msg'), files = [...$('#images').files];
+      const say = (ok, t) => { msg.className = 'msg ' + (ok ? 'ok' : 'error'); msg.textContent = t; };
+      if (!$('#category').value) return say(false, 'Please choose what the report is about.');
+      if ($('#subject').value.trim().length < 3) return say(false, 'Please write a short subject.');
+      if ($('#description').value.trim().length < 10) return say(false, 'Please describe the problem in a few more words.');
+      if (files.length > 3) return say(false, 'You can attach up to 3 images.');
+      if (files.some((f) => f.size > 3 * 1024 * 1024)) return say(false, 'Each image must be smaller than 3 MB.');
+      const fd = new FormData();
+      fd.append('category', $('#category').value); fd.append('subject', $('#subject').value); fd.append('description', $('#description').value);
+      files.forEach((f) => fd.append('images', f));
+      $('#send').disabled = true; say(true, 'Sending…');
+      const { data } = await api('/api/reports', { method: 'POST', body: fd }).catch(() => ({ data: {} }));
+      $('#send').disabled = false;
+      if (!data.ok) return say(false, data.error || 'Could not send the report. Is the server running?');
+      say(true, 'Thank you! We received your report.');
+      $('#form').reset(); $('#thumbs').textContent = '';
+      loadList();
+    });
+
+    (async function init() {
+      const me = (await api('/api/me').catch(() => ({ data: {} }))).data;
+      if (me.loggedIn) {
+        const box = $('#nav-actions');
+        box.textContent = '';
+        const out = el('a', { href: '#', className: 'pill', textContent: 'Logout' });
+        out.onclick = async (e) => { e.preventDefault(); await api('/api/logout', { method: 'POST', body: new URLSearchParams({}) }); location.href = 'index.html'; };
+        box.append(el('span', { className: 'nav-user', textContent: 'Hi, ' + me.user.name }), out);
+      }
+      const gate = (...k) => { $('#gate-msg').append(...k); $('#gate').hidden = false; };
+      if (!me.loggedIn) return gate('Please ', el('a', { href: 'login.html', textContent: 'log in' }), ' to send a report.');
+      if (me.user.role === 'admin') return gate('Admins can read reports in ', el('a', { href: 'admin_reports.html', textContent: 'Manage reports' }), '.');
+      $('#app').hidden = false;
+      loadList();
+    })();
+  </script>
+</body>
+</html>

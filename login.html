@@ -224,6 +224,7 @@
     .fi-5 { top: 44%; left: 10%; font-size: 2rem; }
     .fi-6 { top: 50%; right: 22%; font-size: 2rem; }
   </style>
+  <script src="motion.js"></script>
 </head>
 <body>
 
@@ -261,7 +262,7 @@
       <button class="btn-login" type="button" onclick="handleLogin()">Login</button>
 
       <p class="footer-text">Don't have an account? <a href="signup.html">Sign Up</a></p>
-      <p class="footer-text" style="margin-top:10px">Admin? <a href="admin_login.html">Admin login</a></p>
+      <p class="footer-text" style="margin-top:10px">Admin? <a href="admin_login.html">Admin login</a> &nbsp;·&nbsp; Consultant? <a href="consultant_login.html">Consultant login</a></p>
     </div>
   </div>
 
@@ -315,8 +316,7 @@
         alert(data.error || 'Cannot reach the server.');
         return;
       }
-      // Admins go to the admin page, everyone else to university search
-      window.location.href = (data.user && data.user.role === 'admin') ? 'admin.html' : 'universities.html';
+      window.location.href = 'index.html';
     }
 
     // Allow Enter key to submit

@@ -20,57 +20,88 @@
     .form-error { color: #EF4444; font-size: 0.8rem; margin-top: 4px; display: none; }
     .footer-text { margin-top: 20px; text-align: center; font-size: 0.85rem; color: #6B7280; }
     .footer-text a { color: var(--blue); text-decoration: none; font-weight: 700; }
+      .field input.invalid { border-color: #EF4444; }
+    .field input.valid { border-color: #22C55E; }
+    .field-error { color: #EF4444; font-size: 0.8rem; margin-top: 6px; display: none; }
+    .btn-signup:disabled { opacity: .6; cursor: default; }
   </style>
+  <script src="motion.js"></script>
 </head>
 <body>
   <div class="card">
     <h1>Create Account</h1>
     <div class="field">
-      <label>Full Name</label>
-      <input id="name" type="text" placeholder="Enter your name" />
+      <label for="name">Full Name</label>
+      <input id="name" type="text" placeholder="Enter your name" maxlength="100" autocomplete="name" />
+      <div class="field-error" id="err-name"></div>
     </div>
     <div class="field">
-      <label>Email</label>
-      <input id="email" type="email" placeholder="Enter your email" />
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="Enter your email" maxlength="254" autocomplete="email" />
+      <div class="field-error" id="err-email"></div>
     </div>
     <div class="field">
-      <label>Password</label>
-      <input id="password" type="password" placeholder="Create a password" />
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Create a password" maxlength="72" autocomplete="new-password" />
+      <div class="field-error" id="err-password"></div>
     </div>
     <div class="form-error" id="form-error"></div>
-    <button class="btn-signup" onclick="handleSignup()">Sign Up</button>
+    <button class="btn-signup" id="signup-btn" onclick="handleSignup()">Sign Up</button>
     <p class="footer-text">Already have an account? <a href="login.html">Login</a></p>
   </div>
 
   <script>
+    const $ = (id) => document.getElementById(id);
+    const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+    const NAME_RE = /^[\p{L}][\p{L}\p{M}\s.'-]*$/u;      // letters, spaces, dots, hyphens, apostrophes
+
+    // each rule returns an error message, or '' when the value is valid
+    const rules = {
+      name(v) {
+        v = v.trim();
+        if (v.length < 3) return 'Full name must be at least 3 characters long.';
+        if (!NAME_RE.test(v)) return 'Full name can only contain letters, spaces, dots, hyphens and apostrophes.';
+        return '';
+      },
+      email(v) {
+        v = v.trim();
+        return EMAIL_RE.test(v) && v.length <= 254 ? '' : 'Please enter a valid email address (e.g. user@example.com).';
+      },
+      password(v) {
+        if (v.length < 8) return 'Password must be at least 8 characters long.';
+        if (v.length > 72) return 'Password must be at most 72 characters long.';
+        return '';
+      },
+    };
+
+    // red border + message when invalid, green border when valid
+    function check(id) {
+      const input = $(id), box = $('err-' + id), msg = rules[id](input.value);
+      input.classList.toggle('invalid', !!msg);
+      input.classList.toggle('valid', !msg);
+      box.textContent = msg;
+      box.style.display = msg ? 'block' : 'none';
+      return !msg;
+    }
+    ['name', 'email', 'password'].forEach((id) => {
+      $(id).addEventListener('input', () => { $('form-error').style.display = 'none'; check(id); });
+      $(id).addEventListener('blur', () => { if ($(id).value) check(id); });
+    });
+
     async function handleSignup() {
-      const name = document.getElementById('name').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-      const errorBox = document.getElementById('form-error');
-      const btn = document.querySelector('.btn-signup');
+      const errorBox = $('form-error'), btn = $('signup-btn');
+      errorBox.style.display = 'none';
 
-      function showError(msg) {
-        errorBox.textContent = msg;
-        errorBox.style.display = 'block';
-      }
+      const results = ['name', 'email', 'password'].map((id) => [id, check(id)]);
+      const firstBad = results.find(([, ok]) => !ok);
+      if (firstBad) { $(firstBad[0]).focus(); return; }
 
-      if (!name || !email || !password) {
-        showError('Please fill in all fields.');
-        return;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showError('Please enter a valid email address.');
-        return;
-      }
-
-      // The database requires a unique username, so build one from the email.
+      const name = $('name').value.trim(), email = $('email').value.trim(), password = $('password').value;
+      // the database needs a unique username, so build one from the email
       const base = email.split('@')[0].replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 30) || 'user';
       const username = base + '_' + Math.floor(1000 + Math.random() * 9000);
 
       btn.disabled = true;
-      errorBox.style.display = 'none';
-
       const res = await fetch('/api/signup', {
         method: 'POST',
         body: new URLSearchParams({ name, username, email, password, role: 'student' })
@@ -79,16 +110,14 @@
       btn.disabled = false;
 
       if (!data.ok) {
-        showError(data.error || 'Cannot reach the server.');
+        errorBox.textContent = data.error || 'Cannot reach the server.';
+        errorBox.style.display = 'block';
         return;
       }
-      // The server already logged the new user in, so go straight to the search page.
-      window.location.href = 'universities.html';
+      window.location.href = 'index.html';
     }
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') handleSignup();
-    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSignup(); });
   </script>
 </body>
 </html>

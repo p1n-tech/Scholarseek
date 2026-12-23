@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My applications – ScholarSeek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --blue:#2563EB; --blue-dark:#1d4ed8; --blue-light:#E8F0FE; --ink:#0B1220; --muted:#6B7280; --border:#E6EAF2; }
+    [hidden] { display:none !important; }
+    body { font-family:'Inter',sans-serif; color:var(--ink); background:#F6F8FC; min-height:100vh; -webkit-font-smoothing:antialiased; }
+    a { color:var(--blue); }
+    nav { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between; height:64px; padding:0 40px; background:rgba(255,255,255,.82); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+    .logo { text-decoration:none; font-weight:800; font-size:1.05rem; letter-spacing:-.4px; color:var(--ink); }
+    .logo span { color:var(--blue); }
+    .links { display:flex; gap:22px; }
+    .links a { text-decoration:none; font-size:.85rem; font-weight:600; color:var(--muted); }
+    .links a:hover, .links a.on { color:var(--blue); }
+    .nav-actions { display:flex; align-items:center; gap:12px; }
+    .nav-user { font-size:.85rem; font-weight:600; }
+    .pill { text-decoration:none; font-size:.83rem; font-weight:600; padding:8px 18px; border-radius:50px; border:1.5px solid var(--border); color:var(--ink); background:#fff; }
+    .hero { padding:32px 24px 26px; background:#F2F6FF; border-bottom:1px solid var(--border); }
+    .hero-inner { max-width:1280px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:flex-end; gap:16px; }
+    .hero-text { flex:1 1 400px; }
+    .eyebrow { font-size:.75rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--blue-dark); margin-bottom:6px; }
+    h1 { font-size:2rem; font-weight:800; letter-spacing:-.6px; margin-bottom:6px; }
+    .sub { color:#4B5563; font-size:.95rem; }
+    .tabs { display:inline-flex; gap:2px; padding:4px; background:#E3E9F5; border-radius:12px; }
+    .tab { min-height:40px; border:none; background:none; padding:0 18px; border-radius:9px; font:inherit; font-size:.88rem; font-weight:500; color:#374151; cursor:pointer; }
+    .tab.on { background:#fff; color:var(--ink); font-weight:700; box-shadow:0 1px 3px rgba(15,23,42,.12); }
+    .btn-new { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:12px; background:var(--blue); color:#fff; font-size:.88rem; font-weight:700; text-decoration:none; }
+    .btn-new:hover { background:var(--blue-dark); }
+    main { max-width:1280px; margin:0 auto; padding:24px 24px 70px; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:24px; }
+    .summary { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:22px; }
+    .stat { background:#fff; border:1px solid var(--border); border-radius:16px; padding:16px 18px; }
+    .stat p { font-size:.82rem; color:#4B5563; }
+    .stat b { display:block; margin-top:4px; font-size:1.75rem; font-weight:800; }
+    .next { grid-column:span 2; display:flex; align-items:center; gap:14px; background:#FFFBEB; border-color:#FDE68A; }
+    .next.calm { background:#fff; border-color:var(--border); }
+    .next-ic { flex:none; width:44px; height:44px; border-radius:12px; background:#FEF3C7; display:flex; align-items:center; justify-content:center; }
+    .next-ic svg { width:22px; height:22px; fill:none; stroke:#B45309; stroke-width:2; stroke-linecap:round; }
+    .next .k { font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#92400E; }
+    .next.calm .k { color:#4B5563; }
+    .next .t { margin-top:2px; font-size:.95rem; font-weight:700; color:var(--ink); }
+    .next .d { margin-top:2px; font-size:.8rem; color:#78350F; }
+    @media (max-width:640px) { .next { grid-column:1 / -1; } }
+    .board { display:grid; grid-template-columns:repeat(4, minmax(240px, 1fr)); gap:14px; overflow-x:auto; align-items:start; }
+    .col { display:flex; flex-direction:column; gap:10px; background:#EEF2F8; border-radius:16px; padding:12px; min-height:160px; transition:background .15s, box-shadow .15s; }
+    .col.drop { background:#E0E9FB; box-shadow:inset 0 0 0 2px var(--blue); }
+    .col h2 { display:flex; align-items:center; gap:8px; padding:2px 4px; font-size:.88rem; font-weight:700; }
+    .col h2 i { width:8px; height:8px; border-radius:50%; }
+    .col h2 span { margin-left:auto; padding:1px 8px; border-radius:50px; background:#fff; font-size:.74rem; color:#4B5563; }
+    .col-empty { padding:14px 8px; text-align:center; font-size:.8rem; color:#6B7280; border:1.5px dashed #CBD5E1; border-radius:12px; }
+    .item { position:relative; display:flex; flex-direction:column; gap:10px; padding:14px; background:#fff; border:1px solid var(--border); border-radius:12px; cursor:grab; }
+    .item.dragging { opacity:.5; }
+    .item-head { display:flex; gap:10px; align-items:flex-start; }
+    .av { flex:none; width:36px; height:36px; border-radius:10px; color:#fff; font-weight:800; font-size:.9rem; display:flex; align-items:center; justify-content:center; }
+    .item h3 { font-size:.9rem; font-weight:700; line-height:1.3; }
+    .item .u { margin-top:2px; font-size:.76rem; color:#4B5563; }
+    .more { flex:none; width:32px; height:32px; margin:-4px -6px 0 auto; border:none; border-radius:8px; background:none; font-size:1.1rem; line-height:1; color:#4B5563; cursor:pointer; }
+    .more:hover, .more[aria-expanded="true"] { background:#F1F4F9; }
+    .menu { position:absolute; top:40px; right:8px; z-index:20; min-width:190px; padding:6px; background:#fff; border:1px solid var(--border); border-radius:12px; box-shadow:0 16px 40px rgba(15,23,42,.16); }
+    .menu button { display:block; width:100%; padding:9px 10px; border:none; border-radius:8px; background:none; font:inherit; font-size:.84rem; text-align:left; cursor:pointer; color:var(--ink); }
+    .menu button:hover, .menu button:focus-visible { background:#F1F4F9; outline:none; }
+    .menu .danger { color:#B91C1C; }
+    .menu hr { border:none; border-top:1px solid #EEF1F6; margin:4px 0; }
+    .due { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .due input { width:auto; padding:5px 8px; border:1px solid #D7DDE8; border-radius:8px; background:#fff; font:inherit; font-size:.8rem; color:#374151; }
+    .set-date { border:none; background:none; padding:0; min-height:28px; font:inherit; font-size:.82rem; font-weight:600; color:var(--blue-dark); cursor:pointer; }
+    .badge { flex:none; padding:2px 8px; border-radius:50px; font-size:.72rem; font-weight:600; background:#F1F4F9; color:#374151; white-space:nowrap; }
+    .badge.soon { background:#FEF3C7; color:#92400E; } .badge.late { background:#FEE2E2; color:#B91C1C; } .badge.done { background:#DCFCE7; color:#166534; }
+    .note { padding:8px 10px; border-radius:8px; background:#F8FAFD; font-size:.78rem; color:#374151; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .note b { color:#4B5563; }
+    .item textarea { width:100%; min-height:64px; padding:8px 10px; border:1px solid #D7DDE8; border-radius:8px; font:inherit; font-size:.82rem; resize:vertical; outline:none; }
+    .item textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+    .item-foot { display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid #EEF1F6; font-size:.76rem; color:#4B5563; }
+    .item-foot b { font-size:.9rem; color:var(--ink); }
+    .hint { margin-top:14px; font-size:.82rem; color:#4B5563; }
+    .proof { padding:10px 12px; border-radius:10px; background:#F0FDF4; font-size:.76rem; line-height:1.5; color:#166534; cursor:auto; }
+    .proof b { color:var(--ink); }
+    .proof input[type=file] { width:100%; margin:6px 0; padding:4px 0; background:none; font-size:.72rem; }
+    .proof .go { min-height:34px; border:1px solid #86EFAC; background:#fff; color:#166534; padding:0 12px; border-radius:8px; font:inherit; font-size:.76rem; font-weight:700; cursor:pointer; }
+    .proof .go:disabled { opacity:.6; }
+    .proof .ok { color:#15803D; font-weight:700; }
+    .rm { border:none; background:none; color:var(--muted); font:inherit; font-size:.76rem; cursor:pointer; }
+    .rm:hover { color:#DC2626; }
+    .empty { padding:30px; text-align:center; color:var(--muted); line-height:1.6; }
+    .cal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .cal-head h2 { font-size:1.1rem; }
+    .cal-head button { border:1.5px solid var(--border); background:#fff; border-radius:50px; padding:6px 16px; font:inherit; font-weight:600; cursor:pointer; }
+    .cal { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
+    .dow { font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; padding-bottom:4px; }
+    .day { min-height:86px; padding:6px; border:1px solid var(--border); border-radius:10px; background:#FAFBFE; font-size:.74rem; overflow:hidden; }
+    .day.today { border-color:var(--blue); background:var(--blue-light); }
+    .day.dim { opacity:.4; }
+    .day .n { font-weight:700; color:var(--muted); margin-bottom:3px; }
+    .chip { display:block; margin-top:3px; padding:2px 6px; border-radius:6px; background:var(--blue); color:#fff; font-size:.66rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .chip.applied { background:#7C3AED; } .chip.accepted { background:#16A34A; } .chip.considering { background:#6B7280; }
+    .upcoming { margin-top:22px; }
+    .upcoming h3 { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+    .up { display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px solid #EEF1F7; font-size:.9rem; }
+    @media (max-width:820px) { nav { padding:0 16px; } .links { display:none; } .day { min-height:64px; } .chip { font-size:.6rem; } }
+  </style>
+  <script src="motion.js"></script>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">Scholar<span>Seek</span></a>
+    <div class="nav-actions" id="nav-actions"><a href="login.html" class="pill">Login</a></div>
+  </nav>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow">Applications</p>
+        <h1>My applications</h1>
+        <p class="sub">Track every program you are considering, set deadlines and see them on a calendar.</p>
+      </div>
+      <div class="tabs" role="group" aria-label="View"><button class="tab on" id="tab-board" type="button" aria-pressed="true">Board</button><button class="tab" id="tab-cal" type="button" aria-pressed="false">Calendar</button></div>
+      <a class="btn-new" href="universities.html">+ Add from search</a>
+    </div>
+  </header>
+  <main>
+    <div class="card" id="gate" hidden><p id="gate-msg"></p></div>
+    <div id="app" hidden>
+      <section class="summary" id="summary" aria-label="Summary"></section>
+      <div class="board" id="board"></div>
+      <p class="hint" id="hint">Tip: drag a card to another column, or use ⋯ to change its status.</p>
+      <div class="card" id="calendar" hidden></div>
+    </div>
+  </main>
+  <script src="menu.js"></script>
+  <script src="assistant.js"></script>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    function el(tag, props, ...kids) {
+      const e = document.createElement(tag);
+      Object.assign(e, props || {});
+      kids.flat().forEach((k) => e.append(k));
+      return e;
+    }
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      let data = {};
+      try { data = await res.json(); } catch (e) { /* non-JSON */ }
+      return data;
+    }
+    const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => ({}));
+    const money = (n) => (n == null || Number.isNaN(n) ? 'Not listed' : '$' + Math.round(n).toLocaleString('en-US'));   // null = fee not listed
+    const STATUSES = [['considering', 'Considering'], ['applying', 'Applying'], ['applied', 'Applied'], ['accepted', 'Accepted']];
+    let items = [], view = 'board', month = new Date();
+    month.setDate(1);
+
+    const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+    const daysLeft = (iso) => Math.round((new Date(iso + 'T00:00:00') - today()) / 86400000);
+    function when(it) {
+      if (it.status === 'applied') return it.deadline ? ['done', 'Submitted'] : null;
+      if (!it.deadline || it.status === 'accepted') return null;
+      const n = daysLeft(it.deadline);
+      return n < 0 ? ['late', Math.abs(n) + (Math.abs(n) === 1 ? ' day' : ' days') + ' overdue'] : n === 0 ? ['soon', 'Due today'] : n <= 7 ? ['soon', n + (n === 1 ? ' day' : ' days') + ' left'] : ['', n + ' days left'];
+    }
+
+    async function update(id, patch) { await post('/api/tracker/update', { id, ...patch }); await load(); }
+
+    // Accepted programs: the student uploads the acceptance letter; an admin verifies it; only then can they review the university
+    function proofBox(it) {
+      if (it.status !== 'accepted') return '';
+      const st = it.proof && it.proof.status;
+      const box = el('div', { className: 'proof' });
+      if (st === 'verified') {
+        box.append(el('span', { className: 'ok', textContent: '✓ Admission verified. ' }),
+          el('a', { href: 'universities.html?university=' + it.universityId + '&name=' + encodeURIComponent(it.university) + '&review=1', textContent: 'Write a review →' }));
+        return box;
+      }
+      if (st === 'pending') { box.append('Your acceptance letter is waiting for admin verification.'); return box; }
+      box.append(el('b', { textContent: st === 'rejected' ? 'Your letter was rejected' + (it.proof.note ? ': ' + it.proof.note : '') + '. Upload it again.' : 'Got accepted?' }),
+        st === 'rejected' ? '' : ' Upload your acceptance letter so an admin can verify it. Verified students can review the university.');
+      const file = el('input', { type: 'file', accept: '.pdf,.png,.jpg,.jpeg' });
+      const go = el('button', { type: 'button', className: 'go', textContent: 'Upload letter' });
+      const msg = el('div', { style: 'color:#DC2626;margin-top:4px' });
+      go.onclick = async () => {
+        if (!file.files.length) { msg.textContent = 'Please choose a PDF, PNG or JPG file (up to 5 MB).'; return; }
+        const fd = new FormData();
+        fd.append('programId', it.programId); fd.append('file', file.files[0]);
+        go.disabled = true;
+        const r = await api('/api/acceptance', { method: 'POST', body: fd }).catch(() => ({}));
+        go.disabled = false;
+        if (r.ok) load(); else msg.textContent = r.error || 'Upload failed. Is the server running?';
+      };
+      box.append(file, go, msg);
+      return box;
+    }
+
+    const COLORS = { considering: '#6B7280', applying: '#1D4ED8', applied: '#7C3AED', accepted: '#16A34A' };
+    const SHADES = ['#2563EB', '#0EA5E9', '#7C3AED', '#DB2777', '#EA580C', '#16A34A', '#0D9488', '#9333EA', '#DC2626', '#CA8A04'];
+    const shade = (t) => { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return SHADES[h % SHADES.length]; };
+    const initialOf = (name) => {
+      const skip = ['the', 'university', 'universiti', 'universitas', 'universite', 'université', 'of', 'college', 'institute', 'de', 'la'];
+      const w = name.split(/\s+/).find((x) => !skip.includes(x.toLowerCase())) || name;
+      return w.charAt(0).toUpperCase();
+    };
+    const LEVEL_SHORT = { Bachelor: "Bachelor's", Master: "Master's", Doctorate: 'PhD' };
+    const editing = new Set();                       // cards whose note is open for editing
+    let openMenu = null;
+    function closeMenu() { if (openMenu) { openMenu.menu.remove(); openMenu.btn.setAttribute('aria-expanded', 'false'); openMenu = null; } }
+    document.addEventListener('click', (e) => { if (openMenu && !openMenu.menu.contains(e.target) && e.target !== openMenu.btn) closeMenu(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openMenu) { const b = openMenu.btn; closeMenu(); b.focus(); } });
+
+    function menuFor(it, btn, holder) {
+      if (openMenu && openMenu.btn === btn) { closeMenu(); return; }
+      closeMenu();
+      const menu = el('div', { className: 'menu', role: 'menu' });
+      STATUSES.filter(([v]) => v !== it.status).forEach(([v, l]) => {
+        const b = el('button', { type: 'button', role: 'menuitem', textContent: 'Move to ' + l });
+        b.onclick = () => { closeMenu(); update(it.id, { status: v }); };
+        menu.append(b);
+      });
+      menu.append(el('hr'));
+      const note = el('button', { type: 'button', role: 'menuitem', textContent: it.notes ? 'Edit note' : 'Add note' });
+      note.onclick = () => { closeMenu(); editing.add(it.id); renderBoard(); const t = document.querySelector('[data-note="' + it.id + '"]'); if (t) t.focus(); };
+      const prog = el('button', { type: 'button', role: 'menuitem', textContent: 'View university' });
+      prog.onclick = () => { location.href = 'universities.html?university=' + it.universityId + '&name=' + encodeURIComponent(it.university); };
+      const rm = el('button', { type: 'button', role: 'menuitem', className: 'danger', textContent: 'Remove' });
+      rm.onclick = async () => { closeMenu(); if (confirm('Remove this program from your applications?')) { await post('/api/tracker/remove', { id: it.id }); load(); } };
+      menu.append(note, prog, rm);
+      holder.append(menu);
+      btn.setAttribute('aria-expanded', 'true');
+      openMenu = { menu, btn };
+      menu.querySelector('button').focus();
+    }
+
+    function card(it) {
+      const w = when(it);
+      const av = el('span', { className: 'av', textContent: initialOf(it.university) });
+      av.style.background = shade(it.university);
+      const more = el('button', { type: 'button', className: 'more', textContent: '⋯', ariaLabel: 'Actions for ' + it.major, ariaHasPopup: 'menu' });
+      more.setAttribute('aria-expanded', 'false');
+      const box = el('article', { className: 'item', draggable: true });
+      more.onclick = (e) => { e.stopPropagation(); menuFor(it, more, box); };
+
+      const due = el('div', { className: 'due' });
+      const dateInput = () => {
+        const date = el('input', { type: 'date', value: it.deadline, ariaLabel: 'Deadline for ' + it.major });
+        date.onchange = () => update(it.id, { deadline: date.value });
+        return date;
+      };
+      if (it.deadline) due.append(dateInput());
+      else if (it.status !== 'accepted') {
+        const set = el('button', { type: 'button', className: 'set-date', textContent: '+ Set deadline' });
+        set.onclick = () => { const d = dateInput(); set.replaceWith(d); d.focus(); try { d.showPicker(); } catch (e) { /* not supported */ } };
+        due.append(set);
+      }
+      if (w) due.append(el('span', { className: 'badge ' + w[0], textContent: w[1] }));
+
+      let noteBox = '';
+      if (editing.has(it.id)) {
+        const t = el('textarea', { placeholder: 'Notes (documents, contacts…)', maxLength: 1000, value: it.notes, ariaLabel: 'Note for ' + it.major });
+        t.dataset.note = it.id;
+        t.onblur = async () => { editing.delete(it.id); if (t.value !== it.notes) await post('/api/tracker/update', { id: it.id, notes: t.value }); load(); };
+        noteBox = t;
+      } else if (it.notes) noteBox = el('p', { className: 'note' }, el('b', { textContent: 'Note: ' }), it.notes);
+
+      box.append(el('div', { className: 'item-head' }, av, el('div', { style: 'min-width:0' },
+          el('h3', { textContent: it.major }), el('p', { className: 'u', textContent: it.university + ' · ' + (LEVEL_SHORT[it.level] || it.level) })), more),
+        due.childElementCount ? due : '', noteBox, proofBox(it),
+        el('div', { className: 'item-foot' }, el('span', { textContent: 'Total / year' }), el('b', { textContent: money(it.total) })));
+      box.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', String(it.id)); e.dataTransfer.effectAllowed = 'move'; box.classList.add('dragging'); closeMenu(); });
+      box.addEventListener('dragend', () => box.classList.remove('dragging'));
+      return box;
+    }
+
+    function renderSummary() {
+      const box = $('#summary');
+      box.textContent = '';
+      const up = items.filter((i) => i.deadline && ['considering', 'applying'].includes(i.status) && daysLeft(i.deadline) >= 0)
+        .sort((a, b) => a.deadline.localeCompare(b.deadline));
+      const ic = el('span', { className: 'next-ic' });
+      ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';   // static icon only
+      if (up.length) {
+        const n = up[0], d = daysLeft(n.deadline);
+        box.append(el('div', { className: 'stat next' + (d > 14 ? ' calm' : '') }, ic, el('div', {},
+          el('p', { className: 'k', textContent: 'Next deadline · ' + (d === 0 ? 'today' : 'in ' + d + (d === 1 ? ' day' : ' days')) }),
+          el('p', { className: 't', textContent: n.university + ' · ' + n.major }),
+          el('p', { className: 'd', textContent: new Date(n.deadline + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) }))));
+      } else {
+        box.append(el('div', { className: 'stat next calm' }, ic, el('div', {}, el('p', { className: 'k', textContent: 'No upcoming deadlines' }),
+          el('p', { className: 'd', style: 'color:#4B5563', textContent: 'Set a deadline on any card to see it here.' }))));
+      }
+      STATUSES.forEach(([v, l]) => {
+        const b = el('b', { textContent: items.filter((i) => i.status === v).length });
+        b.style.color = COLORS[v];
+        box.append(el('div', { className: 'stat' }, el('p', { textContent: l }), b));
+      });
+    }
+
+    function renderBoard() {
+      const box = $('#board');
+      box.textContent = '';
+      closeMenu();
+      renderSummary();
+      $('#summary').hidden = $('#hint').hidden = !items.length;
+      if (!items.length) {
+        box.style.display = 'block';
+        box.append(el('div', { className: 'card empty' }, 'Nothing here yet. Open a university on the ', el('a', { href: 'universities.html', textContent: 'Search page' }), ' and press Save next to a program.'));
+        return;
+      }
+      box.style.display = '';
+      STATUSES.forEach(([v, l]) => {
+        const list = items.filter((i) => i.status === v);
+        const dot = el('i'); dot.style.background = COLORS[v];
+        const col = el('section', { className: 'col', ariaLabel: l }, el('h2', {}, dot, l, el('span', { textContent: list.length })),
+          list.length ? list.map(card) : el('p', { className: 'col-empty', textContent: 'Drop a card here' }));
+        col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('drop'); });
+        col.addEventListener('dragleave', (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove('drop'); });
+        col.addEventListener('drop', (e) => {
+          e.preventDefault(); col.classList.remove('drop');
+          const id = parseInt(e.dataTransfer.getData('text/plain'), 10), it = items.find((i) => i.id === id);
+          if (it && it.status !== v) update(id, { status: v });
+        });
+        box.append(col);
+      });
+    }
+
+    function renderCalendar() {
+      const box = $('#calendar');
+      box.textContent = '';
+      const y = month.getFullYear(), m = month.getMonth();
+      const prev = el('button', { type: 'button', textContent: '←' }), next = el('button', { type: 'button', textContent: '→' });
+      prev.onclick = () => { month = new Date(y, m - 1, 1); renderCalendar(); };
+      next.onclick = () => { month = new Date(y, m + 1, 1); renderCalendar(); };
+      box.append(el('div', { className: 'cal-head' }, prev, el('h2', { textContent: month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) }), next));
+      const grid = el('div', { className: 'cal' }, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => el('div', { className: 'dow', textContent: d })));
+      const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+      const t = today();
+      for (let i = 0; i < first; i++) grid.append(el('div', { className: 'day dim' }));
+      for (let d = 1; d <= days; d++) {
+        const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const isToday = t.getFullYear() === y && t.getMonth() === m && t.getDate() === d;
+        grid.append(el('div', { className: 'day' + (isToday ? ' today' : '') }, el('div', { className: 'n', textContent: d }),
+          items.filter((i) => i.deadline === iso).map((i) => el('span', { className: 'chip ' + i.status, textContent: i.major, title: i.major + ' · ' + i.university }))));
+      }
+      box.append(grid);
+      const up = items.filter((i) => i.deadline && i.status !== 'accepted' && daysLeft(i.deadline) >= 0).slice(0, 8);
+      const box2 = el('div', { className: 'upcoming' }, el('h3', { textContent: 'Upcoming deadlines' }));
+      if (!up.length) box2.append(el('div', { className: 'empty', textContent: 'No upcoming deadlines. Set a date on any program in the Board tab.' }));
+      up.forEach((i) => { const w = when(i); box2.append(el('div', { className: 'up' }, el('span', { textContent: i.major + ' · ' + i.university }), el('span', { className: 'badge ' + w[0], textContent: new Date(i.deadline + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' (' + w[1] + ')' }))); });
+      box.append(box2);
+    }
+
+    function render() {
+      $('#board').hidden = view !== 'board';
+      $('#calendar').hidden = view !== 'cal';
+      $('#tab-board').classList.toggle('on', view === 'board');
+      $('#tab-cal').classList.toggle('on', view === 'cal');
+      $('#tab-board').setAttribute('aria-pressed', String(view === 'board'));
+      $('#tab-cal').setAttribute('aria-pressed', String(view === 'cal'));
+      $('#summary').hidden = $('#hint').hidden = view !== 'board' || !items.length;
+      if (view === 'board') renderBoard(); else renderCalendar();
+    }
+    async function load() { const d = await api('/api/tracker').catch(() => ({})); if (d.ok) { items = d.items; render(); } }
+    $('#tab-board').onclick = () => { view = 'board'; render(); };
+    $('#tab-cal').onclick = () => { view = 'cal'; render(); };
+
+    (async function init() {
+      const me = await api('/api/me').catch(() => ({}));
+      if (me.loggedIn) {
+        const box = $('#nav-actions');
+        box.textContent = '';
+        const out = el('a', { href: '#', className: 'pill', textContent: 'Logout' });
+        out.onclick = async (e) => { e.preventDefault(); await api('/api/logout', { method: 'POST', body: new URLSearchParams({}) }); location.href = 'index.html'; };
+        box.append(el('span', { className: 'nav-user', textContent: 'Hi, ' + me.user.name }), out);
+      }
+      const gate = (...k) => { $('#gate-msg').append(...k); $('#gate').hidden = false; };
+      if (!me.loggedIn) return gate('Please ', el('a', { href: 'login.html', textContent: 'log in' }), ' to track your applications.');
+      if (me.user.role !== 'student') return gate('The application tracker is available to student accounts.');
+      $('#app').hidden = false;
+      load();
+    })();
+  </script>
+</body>
+</html>

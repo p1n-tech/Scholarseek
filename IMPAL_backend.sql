@@ -64,22 +64,6 @@ CREATE TABLE users (
     CONSTRAINT chk_email_format CHECK (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$')
 );
 
--- For API database
-CREATE TABLE IF NOT EXISTS opportunities (
-    opportunity_id BIGSERIAL PRIMARY KEY,
-    external_id    VARCHAR(100) NOT NULL UNIQUE,
-    title          VARCHAR(300) NOT NULL,
-    organization   VARCHAR(200),
-    category       VARCHAR(100),
-    location       VARCHAR(200),
-    description    TEXT,
-    deadline       DATE,
-    url            VARCHAR(500),
-    raw            JSONB,
-    synced_at      TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS idx_opportunities_deadline ON opportunities (deadline);
-
 -- Student (subclass)
 CREATE TABLE students (
     student_id       BIGINT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,

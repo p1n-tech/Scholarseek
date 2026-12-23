@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard – ScholarSeek</title>
+  <meta name="description" content="Your ScholarSeek dashboard: saved programs, deadlines, documents, consultant messages and matches in one place." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#F5F7FA" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet" />
+  <style>
+    /* Student dashboard (dashboard.html), built from option B of dashboard_options.html. Every number on this page comes from the student's own data:
+       /api/me, /api/tracker, /api/consult/sessions, /api/recommendations, /api/catalog-stats. Nothing is made up. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      color-scheme: light;
+      --ink: #0B1220; --text: #1A2233; --muted: #566074; --faint: #677187;
+      --line: #E3E7EF; --line-2: #EEF1F6; --bg: #F5F7FA; --card: #fff;
+      --brand: #2563EB; --brand-ink: #1D4ED8; --brand-tint: #EEF3FF;
+      --green: #15803D; --green-tint: #E7F6EC; --amber: #B45309; --amber-tint: #FEF3E2; --red: #B91C1C; --red-tint: #FDECEC;
+      --s-considering: #94A3B8; --s-applying: #F59E0B; --s-applied: #2563EB; --s-accepted: #16A34A;
+      --ease: cubic-bezier(.2, .8, .2, 1); --ease-enter: cubic-bezier(.22, 1, .36, 1);
+      --r: 14px;
+    }
+    @media (pointer: fine) { html { overscroll-behavior: none; } }
+    html { scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+    body { font-family: 'Inter', system-ui, sans-serif; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+    [hidden] { display: none !important; }
+    a { color: var(--brand-ink); text-decoration: none; }
+    a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+    h1, h2, h3 { color: var(--ink); text-wrap: balance; scroll-margin-top: 84px; }
+    p { text-wrap: pretty; }
+    .num { font-variant-numeric: tabular-nums; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: fixed; top: 10px; left: 10px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 600; transform: translateY(-160%); transition: transform 160ms var(--ease); }
+    .skip:focus-visible { transform: none; }
+    .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+    /* ---------- shared parts ---------- */
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 11px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .9rem; white-space: nowrap; transition: transform 120ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease); }
+    .btn svg { width: 16px; height: 16px; flex: none; transition: transform 150ms var(--ease); }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 1px 2px rgba(29,78,216,.35); }
+    .btn.light { background: #fff; border-color: #fff; color: var(--ink); }
+    .btn:disabled { cursor: progress; opacity: .7; }
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover { transform: translateY(-1px); border-color: #C9D3E6; }
+      .btn.primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
+      .btn:hover svg.arr { transform: translateX(3px); }
+      .lift:hover { transform: translateY(-2px); border-color: #C9D3E6; box-shadow: 0 16px 32px -18px rgba(11,18,32,.28); }
+      .lift:hover .arr { transform: translateX(3px); color: var(--brand); }
+    }
+    .btn:active { transform: translateY(1px) scale(.985); transition-duration: 80ms; }
+    .lift { transition: transform 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease); }
+    .arr { display: inline-block; transition: transform 160ms var(--ease), color 160ms var(--ease); }
+    /* link whose underline draws on hover */
+    .ul { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 220ms var(--ease); font-weight: 600; }
+    .ul:hover, .ul:focus-visible { background-size: 100% 1.5px; }
+    .tap { display: inline-flex; align-items: center; min-height: 44px; }
+
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 600; white-space: nowrap; background: var(--line-2); color: var(--muted); }
+    .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .pill.ok { background: var(--green-tint); color: var(--green); }
+    .pill.wait { background: var(--amber-tint); color: var(--amber); }
+    .pill.bad { background: var(--red-tint); color: var(--red); }
+    .pill.info { background: var(--brand-tint); color: var(--brand-ink); }
+    .pill.plain::before { display: none; }
+    .due { font-size: .76rem; font-weight: 600; padding: 3px 9px; border-radius: 8px; background: var(--line-2); color: var(--muted); white-space: nowrap; }
+    .due.soon { background: var(--amber-tint); color: var(--amber); }
+    .due.now { background: var(--red-tint); color: var(--red); }
+    .empty { padding: 18px; border: 1px dashed #D3DAE6; border-radius: 12px; color: var(--muted); font-size: .9rem; }
+    .empty a { font-weight: 600; }
+    .sk { height: 14px; border-radius: 6px; background: #E9EDF4; animation: sk 1.1s ease-in-out infinite alternate; }
+    @keyframes sk { from { opacity: 1; } to { opacity: .45; } }
+
+    /* status dot colours used by every option */
+    [data-s="considering"] { --s: var(--s-considering); }
+    [data-s="applying"] { --s: var(--s-applying); }
+    [data-s="applied"] { --s: var(--s-applied); }
+    [data-s="accepted"] { --s: var(--s-accepted); }
+
+    /* entrance when an option is shown (transform and opacity only) */
+    .opt [data-in] { animation: rise 420ms var(--ease-enter) both; animation-delay: calc(var(--i, 0) * 55ms); }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+    /* ---------- brand mark and account chip ---------- */
+    .logo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: 'Inter', sans-serif; font-weight: 800; font-size: 1.1rem; letter-spacing: -.5px; color: var(--ink); }
+    .logo-icon { width: 32px; height: 32px; flex: none; }
+    .logo span span { color: #2563EB; }
+    .me { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 6px 0 4px; border-radius: 12px; color: var(--ink); font-size: .88rem; font-weight: 600; transition: background-color 150ms var(--ease); }
+    .me:hover { background: var(--line-2); }
+    .av { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: .82rem; font-weight: 700; }
+
+    /* ======================================================================
+       OPTION B · Command — app shell with sidebar, KPIs, deadline runway, tables
+       ====================================================================== */
+    .ob { --sans: 'Geist', 'Inter', system-ui, sans-serif; --mono: 'Geist Mono', ui-monospace, monospace; font-family: var(--sans); display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+    .ob .side { position: sticky; top: 0; overflow-y: auto; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 22px; padding: 18px 14px; background: #fff; border-right: 1px solid var(--line); }
+    .ob .side .logo { padding: 0 8px; }
+    .ob .side ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+    .ob .side .cap { padding: 0 10px 6px; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+    .ob .side .nv { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-size: .9rem; font-weight: 500; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+    .ob .side .nv svg { width: 18px; height: 18px; flex: none; }
+    .ob .side .nv:hover { background: var(--line-2); color: var(--ink); }
+    .ob .side .nv[aria-current="page"] { background: var(--brand-tint); color: var(--brand-ink); font-weight: 600; }
+    .ob .side .nv .badge { margin-left: auto; min-width: 20px; padding: 1px 7px; border-radius: 99px; background: var(--brand); color: #fff; font-size: .7rem; font-weight: 700; text-align: center; font-family: var(--mono); }
+    .ob .side .foot { margin-top: auto; display: grid; gap: 10px; }
+    .ob .side button.nv { width: 100%; text-align: left; }
+    .ob .side .me { margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; }
+    .ob .side .me small { display: block; color: var(--faint); font-weight: 500; font-size: .74rem; }
+    .ob main { padding: 26px 32px 40px; min-width: 0; }
+    .ob .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+    .ob .head h1 { font-size: 1.6rem; font-weight: 600; letter-spacing: -.03em; }
+    .ob .head p { color: var(--muted); font-size: .88rem; margin-top: 2px; }
+    .ob .head .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ob .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; list-style: none; }
+    .ob .kpi { display: flex; flex-direction: column; gap: 6px; padding: 16px; color: var(--text); height: 100%; }
+    .ob .kpi span { display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 500; color: var(--muted); }
+    .ob .kpi span::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--s, var(--brand)); }
+    .ob .kpi b { font-family: var(--mono); font-weight: 600; font-size: 1.9rem; letter-spacing: -.04em; color: var(--ink); line-height: 1.1; }
+    .ob .kpi small { font-size: .76rem; color: var(--faint); }
+    .ob .grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+    .ob .stack { display: grid; gap: 16px; min-width: 0; }
+    .ob .box { padding: 18px 18px 14px; min-width: 0; }
+    .ob .box-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .ob .box-h h2 { font-size: .98rem; font-weight: 600; letter-spacing: -.01em; }
+    .ob .box-h span, .ob .box-h a { font-size: .82rem; color: var(--muted); }
+    .ob .box-h a { color: var(--brand-ink); display: inline-flex; align-items: center; min-height: 44px; }
+    .ob .runway { position: relative; height: 74px; margin: 6px 8px 4px; }
+    .ob .runway .axis { position: absolute; left: 0; right: 0; top: 34px; height: 2px; background: var(--line); border-radius: 2px; }
+    .ob .runway .zone { position: absolute; top: 30px; height: 10px; left: 0; width: calc(14 / 90 * 100%); background: var(--amber-tint); border-radius: 5px; }
+    .ob .runway .tick { position: absolute; top: 46px; transform: translateX(-50%); font-family: var(--mono); font-size: .7rem; color: var(--faint); white-space: nowrap; }
+    .ob .runway .tick::before { content: ""; position: absolute; left: 50%; top: -12px; width: 1px; height: 8px; background: #C9D1DF; }
+    .ob .runway .tick:first-of-type { transform: none; }
+    .ob .runway .tick:first-of-type::before { left: 0; }
+    .ob .runway .tick:last-of-type { transform: translateX(-100%); }
+    .ob .runway .tick:last-of-type::before { left: 100%; }
+    .ob .mk { position: absolute; top: 24px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; display: grid; place-items: center; }
+    .ob .mk::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--s); box-shadow: 0 0 0 3px #fff; transition: transform 160ms var(--ease); }
+    .ob .mk:hover::after, .ob .mk:focus-visible::after { transform: scale(1.35); }
+    .ob .mk .tip { position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, 4px); padding: 5px 9px; border-radius: 8px; background: var(--ink); color: #fff; font-size: .74rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 140ms var(--ease), transform 140ms var(--ease); }
+    .ob .mk:hover .tip, .ob .mk:focus-visible .tip { opacity: 1; transform: translate(-50%, -4px); }
+    .ob .tw { position: relative; overflow-x: auto; overscroll-behavior-x: contain; margin: 0 -18px; padding: 0 18px; }
+    .ob table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    .ob caption { text-align: left; }
+    .ob th { text-align: left; font-size: .72rem; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .ob td { padding: 11px 10px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+    .ob tr:last-child td { border-bottom: 0; }
+    .ob th:first-child, .ob td:first-child { padding-left: 0; }
+    .ob th:last-child, .ob td:last-child { padding-right: 0; }
+    .ob td.n, .ob th.n { text-align: right; white-space: nowrap; }
+    .ob td.n { font-family: var(--mono); font-size: .82rem; }
+    .ob td strong { display: block; font-weight: 600; color: var(--ink); max-width: 30ch; }
+    .ob td small { display: block; color: var(--muted); font-size: .78rem; max-width: 34ch; }
+    .ob tbody tr { transition: background-color 120ms var(--ease); }
+    .ob tbody tr:hover { background: #FAFBFD; }
+    .ob .st { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; white-space: nowrap; }
+    .ob .st::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--s); }
+    .ob .check { list-style: none; }
+    .ob .check li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line-2); font-size: .88rem; }
+    .ob .check li:first-child { border-top: 0; }
+    .ob .check svg { width: 18px; height: 18px; }
+    .ob .check .ok svg { color: var(--green); }
+    .ob .check .todo svg { color: #B5BFD0; }
+    .ob .check small { display: block; color: var(--muted); font-size: .78rem; }
+    .ob .ses { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line-2); color: var(--text); font-size: .86rem; }
+    .ob li:first-child > .ses { border-top: 0; }
+    .ob .ses strong { font-weight: 600; color: var(--ink); }
+    .ob .ses span.trunc { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; }
+    .ob .ses .badge { min-width: 20px; padding: 1px 7px; border-radius: 99px; background: var(--brand); color: #fff; font-size: .7rem; font-weight: 700; text-align: center; font-family: var(--mono); align-self: center; }
+    .ob ul.plain { list-style: none; }
+    .ob .save { min-height: 36px; padding: 0 12px; font-size: .8rem; }
+    .ob .matches { margin-top: 16px; }
+    @media (max-width: 1180px) { .ob .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1024px) { .ob .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .ob { grid-template-columns: minmax(0, 1fr); }
+      .ob .side { min-width: 0; position: sticky; z-index: 40; overflow-y: hidden; height: auto; flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; overscroll-behavior-x: contain; }
+      .ob .side .cap, .ob .side .me { display: none; }
+      .ob .side .foot { margin: 0; display: flex; }
+      .ob .side .foot ul { flex-direction: row; }
+      .ob .side ul { flex-direction: row; }
+      .ob .side .nv { white-space: nowrap; }
+      .ob main { padding: 22px 18px 32px; }
+    }
+    @media (max-width: 560px) { .ob .kpis { grid-template-columns: 1fr 1fr; } .ob .head .acts { width: 100%; } .ob .head .acts .btn { flex: 1; } }
+
+    /* shared "you need to log in" and error block */
+    .gate { max-width: 560px; margin: 12vh auto; padding: 32px; text-align: center; }
+    .gate h1 { font-size: 1.5rem; letter-spacing: -.02em; }
+    .gate p { color: var(--muted); margin: 8px 0 20px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <template id="logo-svg"><svg class="logo-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/><path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="#2563EB" opacity="0.15"/><path d="M10 12L16 16M16 16L22 12M16 16V24" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="8" r="2.5" fill="#2563EB"/><circle cx="10" cy="12" r="2" fill="#2563EB"/><circle cx="22" cy="12" r="2" fill="#2563EB"/><circle cx="10" cy="20" r="2" fill="#2563EB"/><circle cx="22" cy="20" r="2" fill="#2563EB"/><circle cx="16" cy="24" r="2.5" fill="#2563EB"/></svg></template>
+  <script src="motion.js"></script>
+</head>
+<body data-ss-noreveal>
+  <a class="skip" href="#b-main">Skip to dashboard</a>
+
+  <!-- Student dashboard (students only): applications, deadlines, readiness, consultations and matches.
+       Every number comes from the student's own data via /api/me, /api/tracker, /api/consult/sessions,
+       /api/recommendations and /api/catalog-stats. -->
+  <div class="opt ob" id="opt-b" data-ss-own>
+    <aside class="side" aria-label="Sidebar"></aside>
+    <main id="b-main" tabindex="-1"></main>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ---------- helpers ----------
+    function el(tag, props) {
+      const e = document.createElement(tag);
+      if (props) for (const k in props) {
+        const v = props[k];
+        if (v == null || v === false) continue;
+        if (k === 'class') e.className = v;
+        else if (k === 'text') e.textContent = v;
+        else if (k === 'style') e.style.cssText = v;
+        else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+        else e.setAttribute(k, v === true ? '' : v);
+      }
+      for (let i = 2; i < arguments.length; i++) {
+        [].concat(arguments[i]).forEach((c) => { if (c != null && c !== false) e.append(c instanceof Node ? c : String(c)); });
+      }
+      return e;
+    }
+    const ICON = {
+      home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+      search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+      compare: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+      arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      left: '<path d="M15 18l-6-6 6-6"/>',
+      right: '<path d="M9 18l6-6-6-6"/>',
+      ok: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.5L16 9.5"/>',
+      todo: '<circle cx="12" cy="12" r="9"/>',
+      grid: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+      flag: '<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',
+      out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+    };
+    function icon(name, cls) {   // static icon set only, never data
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+      s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+      s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls);
+      s.innerHTML = ICON[name];
+      return s;
+    }
+    const arrowIcon = () => icon('arrow', 'arr');
+    const getJSON = (url) => fetch(url, { credentials: 'same-origin' }).then((r) => r.json()).catch(() => null);
+
+    const LOCALE = 'en-GB';
+    const fmtDay = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
+    const fmtDayNum = new Intl.DateTimeFormat(LOCALE, { day: 'numeric' });
+    const fmtMon = new Intl.DateTimeFormat(LOCALE, { month: 'short' });
+    const fmtLong = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
+    const fmtMonthYear = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
+    const fmtWeekday = new Intl.DateTimeFormat(LOCALE, { weekday: 'short' });
+    const fmtMoney = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    const fmtInt = new Intl.NumberFormat('en-US');
+    const rel = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const parseDay = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+    const daysLeft = (iso) => Math.round((parseDay(iso) - today) / 86400000);
+    const dueText = (n) => (n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'In ' + n + ' days');
+    const dueClass = (n) => 'due num' + (n <= 3 ? ' now' : n <= 14 ? ' soon' : '');
+    const plural = (n, one, many) => fmtInt.format(n) + ' ' + (n === 1 ? one : many || one + 's');
+    const initial = (name) => (name || '?').trim().charAt(0).toUpperCase();
+    const firstName = (name) => { const f = (name || '').trim().split(/\s+/)[0] || 'there'; return f.charAt(0).toUpperCase() + f.slice(1); };
+    const ago = (iso) => {
+      const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+      if (mins < 60) return rel.format(-Math.max(mins, 0), 'minute');
+      if (mins < 1440) return rel.format(-Math.round(mins / 60), 'hour');
+      return rel.format(-Math.round(mins / 1440), 'day');
+    };
+    const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
+    const ACTIVE = ['considering', 'applying'];
+    const STATUS = [['considering', 'Considering'], ['applying', 'Applying'], ['applied', 'Applied'], ['accepted', 'Accepted']];
+    const STATUS_LABEL = Object.fromEntries(STATUS);
+    const SES_LABEL = { active: ['Active', 'ok'], pending: ['Waiting for reply', 'wait'], ended: ['Ended', ''], timeout: ['Expired', ''], declined: ['Declined', ''] };
+    const FUND = { scholarship: 'Scholarship', self_funded: 'Self-funded', both: 'Scholarship or self-funded' };
+    const uniLink = (u) => 'universities.html?university=' + encodeURIComponent(u.id) + '&name=' + encodeURIComponent(u.name);
+    const chatLink = (s) => 'chat.html' + (s ? '?session=' + encodeURIComponent(s.id) : '');
+
+    // ---------- data (all real, from the existing endpoints) ----------
+    const D = { state: 'loading' };
+
+    async function load() {
+      const me = await getJSON('/api/me');
+      if (!me) { D.state = 'error'; return; }
+      if (!me.loggedIn || me.user.role !== 'student') { D.state = 'guest'; D.role = me.loggedIn ? me.user.role : null; return; }
+      const [tr, cs, rc, st] = await Promise.all([getJSON('/api/tracker'), getJSON('/api/consult/sessions'), getJSON('/api/recommendations'), getJSON('/api/catalog-stats')]);
+      D.state = 'ready';
+      D.user = me.user;
+      D.items = (tr && tr.items) || [];
+      D.sessions = (cs && cs.sessions) || [];
+      D.online = cs && typeof cs.online === 'number' ? cs.online : null;
+      D.reco = rc && rc.ok ? rc : { profile: null };
+      D.stats = st && st.ok ? st : null;
+
+      D.count = Object.fromEntries(STATUS.map(([k]) => [k, D.items.filter((i) => i.status === k).length]));
+      D.upcoming = D.items.filter((i) => i.deadline && ACTIVE.includes(i.status) && daysLeft(i.deadline) >= 0)
+        .sort((a, b) => a.deadline.localeCompare(b.deadline));
+      D.overdue = D.items.filter((i) => i.deadline && ACTIVE.includes(i.status) && daysLeft(i.deadline) < 0);
+      D.unread = D.sessions.reduce((n, s) => n + (s.unread || 0), 0);
+      D.unreadSession = D.sessions.find((s) => s.unread > 0) || null;
+      D.matches = (D.reco.universities || []).slice(0, 6);
+      D.opps = (D.reco.opportunities || []).slice(0, 6);
+    }
+
+    // What should the student do next? Ordered by urgency, built only from their data.
+    // ---------- shared pieces ----------
+    const NAV = [['index.html', 'Home', 'home'], ['dashboard.html', 'Dashboard', 'grid'], ['universities.html', 'Search', 'search'], ['compare.html', 'Compare', 'compare'], ['tracker.html', 'Applications', 'calendar'], ['chat.html', 'Consult', 'chat'], ['profile.html', 'Profile', 'user']];
+    const logo = () => el('a', { class: 'logo', href: 'index.html', 'aria-label': 'ScholarSeek home', translate: 'no' }, document.getElementById('logo-svg').content.firstElementChild.cloneNode(true), el('span', { style: 'color:var(--ink)' }, 'Scholar', el('span', null, 'Seek')));
+
+    function gate() {
+      if (D.state === 'loading') return el('div', { class: 'card gate', 'aria-busy': 'true' }, el('p', { class: 'sr' }, 'Loading your dashboard…'),
+        el('div', { class: 'sk', style: 'width:60%;margin:0 auto 12px' }), el('div', { class: 'sk', style: 'width:80%;margin:0 auto 12px' }), el('div', { class: 'sk', style: 'width:40%;margin:0 auto' }));
+      if (D.state === 'error') return el('div', { class: 'card gate' }, el('h1', null, 'Can’t reach ScholarSeek'), el('p', null, 'The server did not answer. Check that it is running, then reload this page.'), el('a', { class: 'btn primary', href: location.pathname + location.search }, 'Reload Page'));
+      const staff = D.role && D.role !== 'student';
+      return el('div', { class: 'card gate' }, el('h1', null, staff ? 'This dashboard is for students' : 'Log in to see your dashboard'),
+        el('p', null, staff ? 'You are signed in as ' + D.role + '. Log in with a student account to see applications and matches.' : 'Your saved programs, deadlines and consultant messages appear here once you log in.'),
+        el('a', { class: 'btn primary', href: 'login.html' }, 'Log In as Student', arrowIcon()));
+    }
+
+    function saveButton(u, cls) {
+      const b = el('button', { type: 'button', class: 'btn ' + (cls || ''), 'aria-label': 'Save ' + u.major + ' at ' + u.name + ' to Applications' }, 'Save');
+      const saved = D.items.some((i) => i.programId === u.programId);
+      if (saved) { b.textContent = 'Saved'; b.dataset.done = '1'; b.setAttribute('aria-label', u.name + ' is saved. Open Applications'); }
+      b.addEventListener('click', async () => {
+        if (b.dataset.done) { location.href = 'tracker.html'; return; }
+        b.disabled = true; b.textContent = 'Saving…';
+        const res = await fetch('/api/tracker/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ programId: u.programId }) }).then((x) => x.json()).catch(() => null);
+        b.disabled = false;
+        if (res && res.ok) { b.textContent = 'Saved'; b.dataset.done = '1'; b.setAttribute('aria-label', u.name + ' is saved. Open Applications'); announce(u.name + ' saved to Applications.'); }
+        else { b.textContent = 'Retry Save'; announce('Could not save ' + u.name + '. Check your connection and try again.'); }
+      });
+      return b;
+    }
+    const live = document.getElementById('live');
+    const announce = (t) => { live.textContent = ''; requestAnimationFrame(() => { live.textContent = t; }); };
+    const stagger = (nodes) => nodes.forEach((n, i) => { n.setAttribute('data-in', ''); n.style.setProperty('--i', i); });
+
+    async function logout(e) {
+      const b = e.currentTarget; b.disabled = true; b.lastChild.textContent = 'Logging Out…';
+      await fetch('/api/logout', { method: 'POST', body: new URLSearchParams({}) }).catch(() => null);
+      location.href = 'index.html';
+    }
+
+    function renderB() {
+      const side = document.querySelector('#opt-b .side'), main = document.getElementById('b-main');
+      side.replaceChildren(logo(),
+        el('nav', { 'aria-label': 'Main' }, el('p', { class: 'cap', 'aria-hidden': 'true' }, 'Workspace'),
+          el('ul', null, NAV.map(([h, l, ic]) => el('li', null, el('a', { class: 'nv', href: h, 'aria-current': h === 'dashboard.html' ? 'page' : null }, icon(ic), el('span', null, l),
+            h === 'chat.html' && D.unread ? el('span', { class: 'badge' }, D.unread, el('span', { class: 'sr' }, ' unread'))  : null))))),
+        D.user ? el('div', { class: 'foot' },
+          el('ul', null, el('li', null, el('a', { class: 'nv', href: 'report.html' }, icon('flag'), el('span', null, 'Report a Problem'))),
+            el('li', null, el('button', { type: 'button', class: 'nv', onclick: logout }, icon('out'), el('span', null, 'Log Out')))),
+          el('a', { class: 'me', href: 'profile.html' }, el('span', { class: 'av', 'aria-hidden': 'true' }, initial(D.user.name)), el('span', { style: 'min-width:0' }, el('span', { class: 'trunc', style: 'display:block' }, D.user.name), el('small', null, 'Student account')))) : null);
+      if (D.state !== 'ready') { main.replaceChildren(gate()); return; }
+
+      const head = el('header', { class: 'head' },
+        el('div', null, el('h1', null, 'Dashboard'), el('p', null, fmtLong.format(new Date()) + (D.stats ? ' · ' + fmtInt.format(D.stats.programs) + ' programs in ' + D.stats.countries + ' countries' : ''))),
+        el('div', { class: 'acts' }, el('a', { class: 'btn', href: chatLink(D.unreadSession) }, icon('chat'), D.unread ? 'Reply' : 'Ask a Consultant'), el('a', { class: 'btn primary', href: 'universities.html' }, icon('search'), 'Search Programs')));
+
+      const kpi = (label, val, note, href, s) => el('li', null, el('a', { class: 'card kpi lift', href: href, 'data-s': s || null },
+        el('span', null, label), el('b', { class: 'num' }, fmtInt.format(val)), el('small', null, note)));
+      const soon = D.upcoming[0];
+      const kpis = el('ul', { class: 'kpis', 'aria-label': 'Totals' },
+        kpi('Considering', D.count.considering, 'Saved, not started', 'tracker.html', 'considering'),
+        kpi('Applying', D.count.applying, soon ? 'Next due ' + fmtDay.format(parseDay(soon.deadline)) : 'No deadline set', 'tracker.html', 'applying'),
+        kpi('Applied', D.count.applied, 'Waiting for a decision', 'tracker.html', 'applied'),
+        kpi('Accepted', D.count.accepted, plural(D.items.filter((i) => i.proof && i.proof.status === 'verified').length, 'letter') + ' verified', 'tracker.html', 'accepted'),
+        kpi('Unread', D.unread, plural(D.sessions.filter((s) => s.status === 'active').length, 'active chat'), chatLink(D.unreadSession)));
+
+      // deadline runway: next 90 days
+      const within = D.upcoming.filter((i) => daysLeft(i.deadline) <= 90);
+      const runway = el('div', { class: 'runway' }, el('div', { class: 'axis' }), el('div', { class: 'zone', title: 'Next 14 days' }),
+        [0, 30, 60, 90].map((d) => { const t = new Date(today); t.setDate(t.getDate() + d); return el('span', { class: 'tick', style: 'left:' + (d / 90 * 100) + '%' }, d ? fmtDay.format(t) : 'Today'); }),
+        within.map((i) => { const d = daysLeft(i.deadline); return el('a', { class: 'mk', href: 'tracker.html', 'data-s': i.status, style: 'left:' + (d / 90 * 100) + '%', 'aria-label': i.university + ', ' + i.major + ', due ' + fmtDay.format(parseDay(i.deadline)) },
+          el('span', { class: 'tip', 'aria-hidden': 'true' }, i.university + ' · ' + fmtDay.format(parseDay(i.deadline)))); }));
+      const dlBox = el('section', { class: 'card box', 'aria-labelledby': 'b-dl' },
+        el('div', { class: 'box-h' }, el('h2', { id: 'b-dl' }, 'Deadline Runway'), el('span', null, 'Next 90 days')),
+        !D.upcoming.length ? [runway, el('p', { class: 'empty' }, 'No upcoming deadlines. Set dates on saved programs in ', el('a', { class: 'ul', href: 'tracker.html' }, 'Applications'), '.')] : null,
+        D.upcoming.length ? [runway, el('div', { class: 'tw', tabindex: '0', role: 'region', 'aria-label': 'Upcoming deadlines table' }, el('table', null,
+          el('caption', { class: 'sr' }, 'Upcoming deadlines'),
+          el('thead', null, el('tr', null, el('th', { scope: 'col' }, 'Program'), el('th', { scope: 'col' }, 'Status'), el('th', { scope: 'col', class: 'n' }, 'Due'), el('th', { scope: 'col', class: 'n' }, 'Left'))),
+          el('tbody', null, D.upcoming.slice(0, 6).map((i) => { const d = daysLeft(i.deadline); return el('tr', null,
+            el('td', null, el('strong', { class: 'trunc' }, i.university), el('small', { class: 'trunc' }, i.major + ' · ' + i.country)),
+            el('td', null, el('span', { class: 'st', 'data-s': i.status }, STATUS_LABEL[i.status])),
+            el('td', { class: 'n' }, el('time', { datetime: i.deadline }, fmtDay.format(parseDay(i.deadline)))),
+            el('td', { class: 'n' }, el('span', { class: dueClass(d) }, d + 'd'))); }))))]
+          : null);
+
+      // readiness checklist
+      const r = D.reco, p = r.profile;
+      const TR = { verified: ['Verified', 'ok'], pending: ['In review', 'wait'], rejected: ['Rejected', 'bad'] };
+      const checks = [
+        [!!p, 'Study preferences', p ? [p.level, p.destinations.join(', ') || 'Any country'].join(' · ') : 'Not set', p ? null : [r.skipped ? 'profile.html' : 'onboarding.html', 'Set']],
+        [r.transcript === 'verified', 'Transcript and GPA', p && p.gpa ? 'GPA ' + p.gpa.toFixed(2) : (TR[r.transcript] || ['Not uploaded'])[0], r.transcript === 'verified' || r.transcript === 'pending' ? null : ['profile.html', 'Upload']],
+        [!!(p && p.ielts), 'IELTS score', p && p.ielts ? 'Band ' + p.ielts : 'Not added', p && p.ielts ? null : ['profile.html', 'Add']],
+        [D.items.length > 0, 'Shortlist', plural(D.items.length, 'program'), D.items.length ? null : ['universities.html', 'Search']],
+      ];
+      const ready = el('section', { class: 'card box', 'aria-labelledby': 'b-rd' },
+        el('div', { class: 'box-h' }, el('h2', { id: 'b-rd' }, 'Readiness'), el('span', { class: 'num' }, checks.filter((c) => c[0]).length + ' of ' + checks.length)),
+        el('ul', { class: 'check' }, checks.map(([ok, t, sub, act]) => el('li', { class: ok ? 'ok' : 'todo' }, icon(ok ? 'ok' : 'todo'),
+          el('span', { style: 'min-width:0' }, t, el('span', { class: 'sr' }, ok ? ' (done)' : ' (to do)'), el('small', { class: 'trunc' }, sub)),
+          act ? el('a', { class: 'ul tap', href: act[0], 'aria-label': act[1] + ' ' + t.toLowerCase() }, act[1]) : (r.transcript === 'pending' && t.startsWith('Transcript') ? el('span', { class: 'pill wait' }, 'In review') : null)))));
+
+      const ses = el('section', { class: 'card box', 'aria-labelledby': 'b-cs' },
+        el('div', { class: 'box-h' }, el('h2', { id: 'b-cs' }, 'Consultations'), el('a', { class: 'ul', href: 'chat.html' }, 'Open Chat')),
+        D.sessions.length ? el('ul', { class: 'plain' }, D.sessions.slice(0, 4).map((s) => el('li', null, el('a', { class: 'ses', href: chatLink(s) },
+          el('strong', { class: 'trunc' }, s.topic), s.unread ? el('span', { class: 'badge' }, s.unread, el('span', { class: 'sr' }, ' unread')) : el('small', { style: 'color:var(--faint)' }, ago(s.at)),
+          el('span', { class: 'trunc' }, (s.consultant ? s.consultant + ': ' : '') + (s.last || (SES_LABEL[s.status] || [s.status])[0]))))))
+          : el('p', { class: 'empty' }, 'No chats yet. ', el('a', { class: 'ul', href: 'chat.html' }, 'Start one'), '.'));
+
+      const matches = el('section', { class: 'card box matches', 'aria-labelledby': 'b-mt' },
+        el('div', { class: 'box-h' }, el('h2', { id: 'b-mt' }, 'Matches for Your Profile'), el('a', { class: 'ul', href: 'profile.html' }, 'Edit Preferences')),
+        D.matches.length ? el('div', { class: 'tw', tabindex: '0', role: 'region', 'aria-label': 'Matches table' }, el('table', null,
+          el('caption', { class: 'sr' }, 'University matches with yearly cost'),
+          el('thead', null, el('tr', null, el('th', { scope: 'col' }, 'University'), el('th', { scope: 'col' }, 'Country'), el('th', { scope: 'col', class: 'n' }, 'Tuition / yr'), el('th', { scope: 'col', class: 'n' }, 'Living / mo'), el('th', { scope: 'col', class: 'n' }, 'Total / yr'), el('th', { scope: 'col' }, el('span', { class: 'sr' }, 'Action')))),
+          el('tbody', null, D.matches.map((u) => el('tr', null,
+            el('td', null, el('strong', { class: 'trunc' }, el('a', { class: 'ul', href: uniLink(u), style: 'color:var(--ink)' }, u.name)), el('small', { class: 'trunc' }, u.major + ' · ' + u.level)),
+            el('td', null, u.country),
+            el('td', { class: 'n' }, fmtMoney.format(u.tuition)), el('td', { class: 'n' }, fmtMoney.format(u.livingMonthly)), el('td', { class: 'n' }, el('b', null, fmtMoney.format(u.total))),
+            el('td', { style: 'text-align:right' }, saveButton(u, 'save')))))))
+          : el('p', { class: 'empty' }, 'No matches yet. ', el('a', { class: 'ul', href: p ? 'profile.html' : 'onboarding.html' }, p ? 'Widen your preferences' : 'Set your preferences'), '.'));
+
+      stagger([head, kpis, dlBox, ready, ses, matches]);
+      main.replaceChildren(head, kpis, el('div', { class: 'grid' }, el('div', { class: 'stack' }, dlBox), el('div', { class: 'stack' }, ready, ses)), matches);
+    }
+
+
+    renderB();                               // skeleton first
+    load().then(renderB);
+  })();
+  </script>
+</body>
+</html>

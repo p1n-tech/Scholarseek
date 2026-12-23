@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile – ScholarSeek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --blue:#2563EB; --blue-dark:#1d4ed8; --blue-light:#E8F0FE; --ink:#0B1220; --muted:#6B7280; --border:#E6EAF2; --green:#15803D; --red:#DC2626; }
+    [hidden] { display:none !important; }
+    body { font-family:'Inter',sans-serif; color:var(--ink); background:#F6F8FC; min-height:100vh; -webkit-font-smoothing:antialiased; }
+    a { color:var(--blue); }
+    nav { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between; height:64px; padding:0 40px; background:rgba(255,255,255,.82); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+    .logo { text-decoration:none; font-weight:800; font-size:1.05rem; letter-spacing:-.4px; color:var(--ink); }
+    .logo span { color:var(--blue); }
+    .nav-actions { display:flex; align-items:center; gap:12px; }
+    .nav-user { font-size:.85rem; font-weight:600; }
+    .pill { text-decoration:none; font-size:.83rem; font-weight:600; padding:8px 18px; border-radius:50px; border:1.5px solid var(--border); color:var(--ink); background:#fff; }
+    main { max-width:820px; margin:0 auto; padding:30px 24px 80px; }
+    h1 { font-size:1.8rem; font-weight:800; letter-spacing:-.6px; }
+    .sub { color:var(--muted); margin:6px 0 22px; font-size:.95rem; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:20px; padding:26px; margin-bottom:20px; box-shadow:0 10px 30px rgba(15,23,42,.05); }
+    h2 { font-size:1.08rem; margin-bottom:4px; }
+    .hint { color:var(--muted); font-size:.82rem; margin:2px 0 16px; line-height:1.5; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:16px; }
+    .full { grid-column:1 / -1; }
+    label { display:block; font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+    input[type=text], input[type=number], input[type=password], select { width:100%; padding:12px 14px; border:1.5px solid transparent; border-radius:12px; background:#F3F5FA; font:inherit; font-size:.92rem; color:var(--ink); outline:none; transition:all .18s; }
+    input:focus, select:focus { background:#fff; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.12); }
+    input[readonly] { opacity:.7; }
+    .checks { display:flex; flex-wrap:wrap; gap:8px 18px; }
+    .check { display:flex; align-items:center; gap:8px; font-size:.9rem; font-weight:500; text-transform:none; letter-spacing:0; color:var(--ink); margin:0; }
+    .check input { width:auto; }
+    .add-row { display:flex; gap:10px; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .chip { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:50px; background:var(--blue-light); color:var(--blue-dark); font-size:.84rem; font-weight:600; }
+    .chip button { border:none; background:none; color:inherit; cursor:pointer; font-size:1rem; line-height:1; }
+    .btn { padding:12px 26px; background:var(--blue); color:#fff; border:none; border-radius:50px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; box-shadow:0 8px 20px rgba(37,99,235,.25); }
+    .btn:hover { background:var(--blue-dark); }
+    .btn:disabled { opacity:.6; cursor:default; }
+    .btn-light { background:var(--blue-light); color:var(--blue-dark); box-shadow:none; }
+    .btn-light:hover { background:#D5E3FC; }
+    .msg { margin-top:14px; font-size:.9rem; font-weight:600; }
+    .ok { color:var(--green); } .error { color:var(--red); }
+    .status { padding:12px 14px; border-radius:12px; background:#F6F8FC; font-size:.86rem; line-height:1.5; margin-bottom:14px; }
+    input[type=file] { font-size:.85rem; margin-top:12px; }
+    @media (max-width:640px) { nav { padding:0 16px; } .card { padding:20px; } }
+  </style>
+  <script src="motion.js"></script>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">Scholar<span>Seek</span></a>
+    <div class="nav-actions" id="nav-actions"><a href="login.html" class="pill">Login</a></div>
+  </nav>
+  <main>
+    <h1>Profile &amp; preferences</h1>
+    <p class="sub">Add, complete or change the details you entered when you joined. Your recommendations update as soon as you save.</p>
+    <div class="card" id="gate" hidden><p id="gate-msg"></p></div>
+
+    <div id="app" hidden>
+      <form class="card" id="pref-form">
+        <h2>Preferences</h2>
+        <p class="hint">These answers decide which scholarships, programs and universities we recommend.</p>
+        <div class="grid">
+          <div><label for="p-nat">Nationality</label><input type="text" id="p-nat" list="countries" placeholder="Start typing, e.g. Indonesia" autocomplete="off" maxlength="80" /></div>
+          <div><label for="p-level">Applying for</label><select id="p-level"><option value="">Choose…</option><option>Bachelor</option><option>Master</option><option>Doctorate</option></select></div>
+          <div><label for="p-fund">Funding</label><select id="p-fund"><option value="">Choose…</option><option value="scholarship">Scholarships</option><option value="self_funded">Self-funded</option><option value="both">Both</option></select></div>
+          <div><label for="p-major">Field of interest (optional)</label><input type="text" id="p-major" list="majors" placeholder="e.g. Computer Science" autocomplete="off" maxlength="120" /></div>
+          <div class="full">
+            <label for="p-dest">Destination countries (optional, up to 3)</label>
+            <div class="add-row"><input type="text" id="p-dest" list="countries" placeholder="Add a country…" autocomplete="off" /><button type="button" class="btn btn-light" id="p-dest-add">Add</button></div>
+            <div class="chips" id="p-dest-chips"></div>
+          </div>
+          <div><label for="p-studying">Enrolled in a university now</label><select id="p-studying"><option value="no">No</option><option value="yes">Yes</option></select></div>
+          <div id="p-cur-wrap"><label for="p-cur">Level you are studying now</label><select id="p-cur"><option value="">Choose…</option><option>Bachelor</option><option>Master</option><option>Doctorate</option></select></div>
+          <div class="full" id="p-int-wrap"><label>Programs you are interested in</label><div class="checks" id="p-int"></div></div>
+          <div><label for="p-ielts">IELTS certificate</label><select id="p-ielts"><option value="no">No</option><option value="yes">Yes</option></select></div>
+          <div id="p-score-wrap"><label for="p-score">IELTS overall score</label><input type="number" id="p-score" min="0" max="9" step="0.5" placeholder="e.g. 6.5" /></div>
+          <div id="p-grad-wrap"><label for="p-grad">Completed a bachelor's degree</label><select id="p-grad"><option value="no">No</option><option value="yes">Yes</option></select></div>
+        </div>
+        <div style="margin-top:20px"><button class="btn" type="submit" id="pref-save">Save preferences</button></div>
+        <div class="msg" id="pref-msg"></div>
+      </form>
+
+      <div class="card" id="tr-card" hidden>
+        <h2>GPA and transcript</h2>
+        <p class="hint">An admin verifies your transcript before your GPA is used to match programs. Upload a PDF, PNG or JPG (up to 5 MB).</p>
+        <div class="status" id="tr-status">No transcript uploaded yet.</div>
+        <div class="grid">
+          <div><label for="t-gpa">Your GPA (0–4)</label><input type="number" id="t-gpa" min="0" max="4" step="0.01" placeholder="e.g. 3.60" /></div>
+          <div><label for="t-file">Transcript file</label><input type="file" id="t-file" accept=".pdf,.png,.jpg,.jpeg" style="margin-top:0" /></div>
+        </div>
+        <div style="margin-top:16px"><button class="btn" type="button" id="t-up">Upload for verification</button></div>
+        <div class="msg" id="t-msg"></div>
+      </div>
+
+      <div class="card" id="ielts-card" hidden>
+        <h2>IELTS certificate <span style="font-weight:600;color:var(--muted);font-size:.85rem">(optional)</span></h2>
+        <p class="hint">Your IELTS certificate helps during consultation sessions and lets us recommend universities that match your IELTS level. Our admin team will review your certificate within a few days. Upload a PDF, PNG or JPG (up to 5 MB).</p>
+        <div class="status" id="ie-status">No certificate uploaded yet.</div>
+        <div class="grid">
+          <div><label for="ie-score">Overall band score (0–9)</label><input type="number" id="ie-score" min="0" max="9" step="0.5" placeholder="e.g. 6.5" /></div>
+          <div><label for="ie-file">Certificate file</label><input type="file" id="ie-file" accept=".pdf,.png,.jpg,.jpeg" style="margin-top:0" /></div>
+        </div>
+        <div style="margin-top:16px"><button class="btn" type="button" id="ie-up">Upload for review</button></div>
+        <div class="msg" id="ie-msg"></div>
+      </div>
+
+      <div class="card" id="account">
+        <h2>Account</h2>
+        <p class="hint">Your name appears in chats and on your dashboard.</p>
+        <div class="grid">
+          <div><label for="a-name">Full name</label><input type="text" id="a-name" maxlength="100" /></div>
+          <div><label for="a-email">Email</label><input type="text" id="a-email" readonly /></div>
+        </div>
+        <div style="margin-top:16px"><button class="btn btn-light" type="button" id="a-save">Save name</button></div>
+        <div class="msg" id="a-msg"></div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:24px 0" />
+        <h2>Change password</h2>
+        <div class="grid" style="margin-top:12px">
+          <div><label for="w-cur">Current password</label><input type="password" id="w-cur" autocomplete="current-password" /></div>
+          <div><label for="w-new">New password (8+ characters)</label><input type="password" id="w-new" autocomplete="new-password" maxlength="72" /></div>
+          <div><label for="w-new2">Repeat new password</label><input type="password" id="w-new2" autocomplete="new-password" maxlength="72" /></div>
+        </div>
+        <div style="margin-top:16px"><button class="btn btn-light" type="button" id="w-save">Change password</button></div>
+        <div class="msg" id="w-msg"></div>
+      </div>
+    </div>
+  </main>
+  <datalist id="countries"></datalist><datalist id="majors"></datalist>
+
+  <script src="menu.js"></script>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    function el(tag, props, ...kids) {
+      const e = document.createElement(tag);
+      Object.assign(e, props || {});
+      kids.flat().forEach((k) => e.append(k));
+      return e;
+    }
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      let data = {};
+      try { data = await res.json(); } catch (e) { /* non-JSON */ }
+      return { status: res.status, data };
+    }
+    const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => ({ data: {} }));
+    const say = (sel, ok, text) => { const m = $(sel); m.className = 'msg ' + (ok ? 'ok' : 'error'); m.textContent = text; };
+    const INTERESTS = [['exchange', 'Student exchange'], ['credit_transfer', 'Credit transfer'], ['double_degree', 'Double degree'], ['start_over', 'Start over abroad']];
+    let countries = [], dests = [];
+    const findCountry = (v) => countries.find((c) => c.toLowerCase() === v.trim().toLowerCase());
+
+    // Which levels someone can be studying now, for each level they apply for (a PhD applicant is not a bachelor student).
+    const CURRENT_FOR = { Bachelor: ['Bachelor'], Master: ['Bachelor', 'Master'], Doctorate: ['Master', 'Doctorate'] };
+    function toggles() {
+      const studying = $('#p-studying').value === 'yes', target = $('#p-level').value;
+      const allowed = CURRENT_FOR[target] || ['Bachelor', 'Master', 'Doctorate'];
+      [...$('#p-cur').options].forEach((o) => { if (o.value) o.hidden = o.disabled = !allowed.includes(o.value); });
+      if (!allowed.includes($('#p-cur').value)) $('#p-cur').value = allowed.length === 1 ? allowed[0] : '';
+      $('#p-cur-wrap').hidden = !studying; $('#p-int-wrap').hidden = !studying;
+      $('#p-score-wrap').hidden = $('#p-ielts').value !== 'yes';
+      const postgrad = target === 'Doctorate' || (studying && ['Master', 'Doctorate'].includes($('#p-cur').value));   // already has a bachelor's
+      if (postgrad) $('#p-grad').value = 'yes';
+      if (target === 'Bachelor') $('#p-grad').value = 'no';
+      $('#p-grad-wrap').hidden = target === 'Bachelor';
+      $('#p-grad').disabled = postgrad;
+      $('#p-grad').title = postgrad ? "Applying for a PhD or studying for a master's/PhD means your bachelor's is complete." : '';
+      $('#tr-card').hidden = $('#p-grad').value !== 'yes';
+      $('#ielts-card').hidden = $('#p-ielts').value !== 'yes';
+      if (!$('#ie-score').value) $('#ie-score').value = $('#p-score').value;
+    }
+    ['#p-level', '#p-studying', '#p-cur', '#p-ielts', '#p-grad'].forEach((s) => $(s).addEventListener('change', toggles));
+
+    function drawChips() {
+      const box = $('#p-dest-chips');
+      box.textContent = '';
+      dests.forEach((c) => {
+        const x = el('button', { type: 'button', textContent: '×', title: 'Remove ' + c });
+        x.onclick = () => { dests = dests.filter((d) => d !== c); drawChips(); };
+        box.append(el('span', { className: 'chip' }, c, x));
+      });
+    }
+    $('#p-dest-add').onclick = () => {
+      const c = findCountry($('#p-dest').value);
+      if (!c) return say('#pref-msg', false, 'Please choose a destination from the list.');
+      if (dests.length >= 3) return say('#pref-msg', false, 'You can choose up to 3 destination countries.');
+      if (!dests.includes(c)) dests.push(c);
+      $('#p-dest').value = ''; $('#pref-msg').textContent = ''; drawChips();
+    };
+    $('#p-dest').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#p-dest-add').click(); } });
+    let majorTimer;
+    $('#p-major').addEventListener('input', () => {
+      clearTimeout(majorTimer);
+      majorTimer = setTimeout(async () => {
+        const r = (await api('/api/suggest?field=major&q=' + encodeURIComponent($('#p-major').value.trim())).catch(() => ({ data: {} }))).data;
+        $('#majors').textContent = '';
+        if (r.ok) $('#majors').append(...r.suggestions.map((m) => el('option', { value: m })));
+      }, 200);
+    });
+    INTERESTS.forEach(([v, l]) => $('#p-int').append(el('label', { className: 'check' }, el('input', { type: 'checkbox', value: v }), l)));
+
+    function fill(p) {
+      if (!p || p.skipped) return;
+      $('#p-nat').value = p.nationality || ''; $('#p-level').value = p.target_level || ''; $('#p-fund').value = p.funding || '';
+      $('#p-major').value = p.interest_major || ''; dests = p.destination_countries || []; drawChips();
+      $('#p-studying').value = p.currently_studying ? 'yes' : 'no'; $('#p-cur').value = p.current_level || '';
+      document.querySelectorAll('#p-int input').forEach((c) => { c.checked = (p.interests || []).includes(c.value); });
+      $('#p-ielts').value = p.has_ielts ? 'yes' : 'no'; $('#p-score').value = p.ielts_score === null || p.ielts_score === undefined ? '' : p.ielts_score;
+      $('#p-grad').value = p.graduated ? 'yes' : 'no';
+    }
+
+    $('#pref-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nat = findCountry($('#p-nat').value);
+      if (!nat) return say('#pref-msg', false, 'Please choose your nationality from the list.');
+      const studying = $('#p-studying').value === 'yes', hasIelts = $('#p-ielts').value === 'yes';
+      const payload = {
+        nationality: nat, targetLevel: $('#p-level').value, funding: $('#p-fund').value, destinationCountries: dests,
+        currentlyStudying: studying, currentLevel: studying ? $('#p-cur').value : '',
+        interests: studying ? [...document.querySelectorAll('#p-int input:checked')].map((c) => c.value) : [],
+        hasIelts, ieltsScore: hasIelts ? $('#p-score').value : '', graduated: $('#p-grad').value === 'yes', interestMajor: $('#p-major').value,
+      };
+      const btn = $('#pref-save');
+      btn.disabled = true;
+      const { data } = await post('/api/profile', payload);
+      btn.disabled = false;
+      if (!data.ok) return say('#pref-msg', false, data.error || 'Could not save. Is the server running?');
+      say('#pref-msg', true, 'Saved. Your recommendations are updated.');
+      $('#pref-msg').append(' ', el('a', { href: 'index.html', textContent: 'See your dashboard →' }));
+    });
+
+    // ---------- transcript ----------
+    async function loadTranscript() {
+      const t = (await api('/api/transcript').catch(() => ({ data: {} }))).data.transcript;
+      if (!t) return;
+      $('#tr-status').textContent = t.status === 'pending' ? 'Your transcript (GPA ' + t.gpa.toFixed(2) + ') is waiting for admin verification.'
+        : t.status === 'verified' ? 'Verified. GPA ' + (t.verifiedGpa !== null ? t.verifiedGpa.toFixed(2) : t.gpa.toFixed(2)) + ' is used for your recommendations.'
+        : 'Your last upload was rejected' + (t.note ? ': ' + t.note : '.') + ' Please upload it again.';
+    }
+    $('#t-up').onclick = async () => {
+      const file = $('#t-file');
+      if (!file.files.length) return say('#t-msg', false, 'Please choose a file (PDF, PNG or JPG, up to 5 MB).');
+      const fd = new FormData();
+      fd.append('gpa', $('#t-gpa').value); fd.append('file', file.files[0]);
+      $('#t-up').disabled = true;
+      const { data } = await api('/api/transcript', { method: 'POST', body: fd }).catch(() => ({ data: {} }));
+      $('#t-up').disabled = false;
+      if (!data.ok) return say('#t-msg', false, data.error || 'Upload failed. Is the server running?');
+      file.value = ''; say('#t-msg', true, 'Uploaded. An admin will verify it soon.'); loadTranscript();
+    };
+
+    // ---------- IELTS certificate ----------
+    async function loadIelts() {
+      const c = (await api('/api/ielts-certificate').catch(() => ({ data: {} }))).data.certificate;
+      if (!c) return;
+      $('#ie-status').textContent = c.status === 'pending' ? 'Your certificate (band ' + c.score.toFixed(1) + ') is waiting for admin review.'
+        : c.status === 'verified' ? 'Verified. Band score ' + (c.verifiedScore !== null ? c.verifiedScore : c.score).toFixed(1) + ' is used for your recommendations.'
+        : 'Your last certificate was rejected' + (c.note ? ': ' + c.note : '.') + ' Please upload it again.';
+    }
+    $('#ie-up').onclick = async () => {
+      const file = $('#ie-file');
+      if (!file.files.length) return say('#ie-msg', false, 'Please choose a file (PDF, PNG or JPG, up to 5 MB).');
+      const fd = new FormData();
+      fd.append('score', $('#ie-score').value); fd.append('file', file.files[0]);
+      $('#ie-up').disabled = true;
+      const { data } = await api('/api/ielts-certificate', { method: 'POST', body: fd }).catch(() => ({ data: {} }));
+      $('#ie-up').disabled = false;
+      if (!data.ok) return say('#ie-msg', false, data.error || 'Upload failed. Is the server running?');
+      file.value = ''; say('#ie-msg', true, 'Uploaded. Our admin team will review it within a few days.'); loadIelts();
+    };
+
+    // ---------- account ----------
+    $('#a-save').onclick = async () => {
+      const { data } = await post('/api/account/name', { name: $('#a-name').value });
+      if (!data.ok) return say('#a-msg', false, data.error || 'Could not save.');
+      say('#a-msg', true, 'Name updated.'); $('.nav-user') && ($('.nav-user').textContent = 'Hi, ' + data.name);
+    };
+    $('#w-save').onclick = async () => {
+      if ($('#w-new').value !== $('#w-new2').value) return say('#w-msg', false, 'The new passwords do not match.');
+      const { data } = await post('/api/account/password', { current: $('#w-cur').value, new: $('#w-new').value });
+      if (!data.ok) return say('#w-msg', false, data.error || 'Could not change the password.');
+      ['#w-cur', '#w-new', '#w-new2'].forEach((s) => { $(s).value = ''; });
+      say('#w-msg', true, 'Password changed.');
+    };
+
+    (async function init() {
+      const me = (await api('/api/me').catch(() => ({ data: {} }))).data;
+      if (me.loggedIn) {
+        const box = $('#nav-actions');
+        box.textContent = '';
+        const out = el('a', { href: '#', className: 'pill', textContent: 'Logout' });
+        out.onclick = async (e) => { e.preventDefault(); await api('/api/logout', { method: 'POST', body: new URLSearchParams({}) }); location.href = 'index.html'; };
+        box.append(el('span', { className: 'nav-user', textContent: 'Hi, ' + me.user.name }), out);
+      }
+      const gate = (...k) => { $('#gate-msg').append(...k); $('#gate').hidden = false; };
+      if (!me.loggedIn) return gate('Please ', el('a', { href: 'login.html', textContent: 'log in' }), ' to see your profile.');
+      if (me.user.role !== 'student') return gate('Profiles are available to student accounts.');
+      $('#app').hidden = false;
+      const list = (await api('/api/suggest?field=country&q=').catch(() => ({ data: {} }))).data;
+      countries = list.ok ? list.suggestions : [];
+      $('#countries').append(...countries.map((c) => el('option', { value: c })));
+      const acc = (await api('/api/account').catch(() => ({ data: {} }))).data;
+      if (acc.ok) { $('#a-name').value = acc.name; $('#a-email').value = acc.email; }
+      fill((await api('/api/profile').catch(() => ({ data: {} }))).data.profile);
+      toggles(); loadTranscript(); loadIelts();
+      if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+    })();
+  </script>
+</body>
+</html>

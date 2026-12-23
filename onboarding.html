@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Preferences – ScholarSeek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --blue:#2563EB; --blue-dark:#1d4ed8; --blue-light:#E8F0FE; --ink:#0B1220; --muted:#6B7280; --border:#E6EAF2; }
+    body { font-family:'Inter',sans-serif; color:var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:linear-gradient(145deg,#EAF1FF 0%,#F6F8FC 55%,#E3EDFF 100%); -webkit-font-smoothing:antialiased; }
+    [hidden] { display:none !important; }
+    .wrap { width:100%; max-width:560px; }
+    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .logo { font-weight:800; letter-spacing:-.4px; text-decoration:none; color:var(--ink); }
+    .logo span { color:var(--blue); }
+    .skip { border:none; background:none; color:var(--muted); font:inherit; font-size:.85rem; font-weight:600; cursor:pointer; }
+    .skip:hover { color:var(--ink); }
+    .bar { height:6px; border-radius:6px; background:#DCE5F7; overflow:hidden; margin-bottom:22px; }
+    .bar div { height:100%; width:0; background:var(--blue); border-radius:6px; transition:width .3s; }
+    .card { background:#fff; border-radius:22px; padding:34px; box-shadow:0 22px 60px rgba(15,23,42,.1); }
+    .eyebrow { font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--blue); margin-bottom:10px; }
+    h1 { font-size:1.55rem; font-weight:800; letter-spacing:-.5px; line-height:1.2; margin-bottom:6px; }
+    .hint { color:var(--muted); font-size:.9rem; margin-bottom:22px; }
+    input[type=text] { width:100%; padding:14px 16px; border:1.5px solid transparent; border-radius:12px; background:#F3F5FA; font:inherit; font-size:.95rem; outline:none; transition:all .18s; }
+    input[type=text]:focus { background:#fff; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.12); }
+    .options { display:grid; gap:10px; }
+    .opt { display:flex; align-items:center; gap:14px; width:100%; text-align:left; padding:15px 18px; border:1.5px solid var(--border); border-radius:14px; background:#fff; font:inherit; cursor:pointer; transition:all .15s; }
+    .opt:hover { border-color:#B9CBF5; }
+    .opt.on { border-color:var(--blue); background:var(--blue-light); }
+    .opt b { display:block; font-size:.95rem; }
+    .opt small { color:var(--muted); font-size:.82rem; }
+    .tick { flex:none; width:20px; height:20px; border-radius:50%; border:2px solid #C5CEE0; display:flex; align-items:center; justify-content:center; font-size:.7rem; color:#fff; }
+    .multi .tick { border-radius:6px; }
+    .opt.on .tick { background:var(--blue); border-color:var(--blue); }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:50px; background:var(--blue-light); color:var(--blue-dark); font-size:.85rem; font-weight:600; }
+    .chip button { border:none; background:none; color:inherit; cursor:pointer; font-size:1rem; line-height:1; }
+    .row { display:flex; gap:10px; }
+    .upload { margin-top:18px; padding:16px 18px; border:1.5px dashed #C7D2E6; border-radius:14px; background:#F8FAFF; }
+    .upload-label { display:block; font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+    .upload-label em { font-style:normal; font-weight:600; text-transform:none; letter-spacing:0; }
+    .upload p { color:var(--muted); font-size:.84rem; line-height:1.5; margin-bottom:12px; }
+    .upload input[type=file] { width:100%; font:inherit; font-size:.86rem; }
+    .upload-status { margin-top:10px; font-size:.84rem; font-weight:600; color:var(--blue-dark); }
+    .upload-status.bad { color:#DC2626; }
+    .err { color:#DC2626; font-size:.85rem; margin-top:12px; min-height:1.1em; }
+    .nav { display:flex; justify-content:space-between; align-items:center; margin-top:22px; }
+    .btn { padding:13px 30px; border:none; border-radius:50px; background:var(--blue); color:#fff; font:inherit; font-weight:700; font-size:.92rem; cursor:pointer; box-shadow:0 8px 20px rgba(37,99,235,.28); }
+    .btn:hover { background:var(--blue-dark); }
+    .btn:disabled { opacity:.6; cursor:default; }
+    .btn-back { border:none; background:none; color:var(--muted); font:inherit; font-weight:600; cursor:pointer; }
+    .privacy { margin-top:16px; text-align:center; color:var(--muted); font-size:.75rem; }
+  </style>
+  <script src="motion.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a href="index.html" class="logo">Scholar<span>Seek</span></a>
+      <button class="skip" id="skip">Skip for now</button>
+    </div>
+    <div class="bar"><div id="progress"></div></div>
+    <div class="card">
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="title"></h1>
+      <p class="hint" id="hint"></p>
+      <div id="body"></div>
+      <div class="err" id="err"></div>
+      <div class="nav">
+        <button class="btn-back" id="back">Back</button>
+        <button class="btn" id="next">Next</button>
+      </div>
+    </div>
+    <p class="privacy">Your answers are only used to personalize your recommendations. You can change them any time.</p>
+  </div>
+  <datalist id="countries"></datalist>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function el(tag, props, ...kids) {
+      const e = document.createElement(tag);
+      Object.assign(e, props || {});
+      kids.flat().forEach((k) => e.append(k));
+      return e;
+    }
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      let data = {};
+      try { data = await res.json(); } catch (e) { /* non-JSON */ }
+      return { status: res.status, data };
+    }
+
+    const LEVELS = [
+      { value: 'Bachelor', label: "Bachelor's degree", hint: 'Undergraduate study' },
+      { value: 'Master', label: "Master's degree", hint: 'Postgraduate study' },
+      { value: 'Doctorate', label: 'Doctorate (PhD)', hint: 'Research degree' },
+    ];
+    const FUNDING = [
+      { value: 'scholarship', label: 'Scholarships', hint: 'Show me funded opportunities only' },
+      { value: 'self_funded', label: 'Self-funded', hint: 'I will pay for my studies myself' },
+      { value: 'both', label: 'Both', hint: 'Show scholarships and self-funded options' },
+    ];
+    const INTERESTS = [
+      { value: 'exchange', label: 'Student exchange', hint: 'Study 1–2 semesters abroad, then return to your home university' },
+      { value: 'credit_transfer', label: 'Credit transfer', hint: 'Continue your degree abroad and convert your earned credits' },
+      { value: 'double_degree', label: 'Double degree', hint: 'Earn two degrees from two universities' },
+      { value: 'start_over', label: 'Start over abroad', hint: "Begin a new bachelor's degree from the first year" },
+    ];
+
+    const state = { nationality: '', targetLevel: '', funding: '', destinationCountries: [], currentlyStudying: null, currentLevel: '', interests: [],
+      hasIelts: null, ieltsScore: '', graduated: null, interestMajor: '' };
+    let countries = [], idx = 0, transcriptInfo = null, ieltsInfo = null, ieltsFile = null;
+
+    const STEPS = [
+      { id: 'nationality', title: 'Which country are you from?', hint: 'Select your nationality (citizenship). Many scholarships depend on it.' },
+      { id: 'level', title: 'Which level are you applying for?', hint: 'Choose the degree you want to pursue abroad.' },
+      { id: 'funding', title: 'How do you plan to fund your studies?', hint: '' },
+      { id: 'destinations', title: 'Any specific destination countries?', hint: 'Optional. Choose up to 3, or skip to see every country.' },
+      { id: 'studying', title: 'Are you enrolled in a university right now?', hint: 'Some programs are only open to enrolled students.' },
+      { id: 'currentLevel', title: 'What level are you studying now?', hint: '', when: () => state.currentlyStudying === true && allowedCurrent().length > 1 },
+      { id: 'interests', title: 'Which programs interest you?', hint: 'Choose one or more.', when: () => state.currentlyStudying === true },
+      { id: 'ielts', title: 'Do you have an IELTS certificate?', hint: 'We use it to show programs whose language requirement you meet.' },
+      { id: 'ieltsScore', title: 'What is your overall IELTS band score?', hint: 'A number between 0 and 9, for example 6.5.', when: () => state.hasIelts === true },
+      { id: 'graduated', title: "Have you completed your bachelor's degree?", hint: 'If yes, you can optionally add your GPA and transcript next.', when: () => state.targetLevel !== 'Bachelor' && !hasBachelor() },
+      { id: 'transcript', title: 'Add your GPA and transcript (optional)', hint: 'An admin verifies your transcript before your GPA is used to match programs. You can skip this and add it later.', when: () => bachelorDone() },
+      { id: 'field', title: 'Which field are you interested in? (optional)', hint: 'For example Computer Science or Business. We use it to rank universities for you.' },
+    ];
+    // Which levels someone can be studying now, for each level they apply for (a PhD applicant is not a bachelor student).
+    const CURRENT_FOR = { Bachelor: ['Bachelor'], Master: ['Bachelor', 'Master'], Doctorate: ['Master', 'Doctorate'] };
+    const DEGREE_NAME = { Bachelor: "bachelor's degree", Master: "master's degree", Doctorate: 'PhD' };
+    const allowedCurrent = () => CURRENT_FOR[state.targetLevel] || LEVELS.map((l) => l.value);
+    // applying for a PhD, or studying for a master's/PhD, means the bachelor's is already done
+    const hasBachelor = () => state.targetLevel === 'Doctorate'
+      || (state.currentlyStudying === true && (state.currentLevel === 'Master' || state.currentLevel === 'Doctorate'));
+    const bachelorDone = () => state.targetLevel !== 'Bachelor' && (state.graduated === true || hasBachelor());
+    function syncLevels() {               // keep the current level valid when the target level changes
+      const ok = allowedCurrent();
+      if (!ok.includes(state.currentLevel)) state.currentLevel = ok.length === 1 ? ok[0] : '';
+    }
+    const active = () => { syncLevels(); return STEPS.filter((s) => !s.when || s.when()); };
+
+    // ----- reusable pieces -----
+    function cards(options, isOn, onPick, multi) {
+      const box = el('div', { className: 'options' + (multi ? ' multi' : '') });
+      options.forEach((o) => {
+        const b = el('button', { type: 'button', className: 'opt' + (isOn(o.value) ? ' on' : '') },
+          el('span', { className: 'tick', textContent: isOn(o.value) ? '✓' : '' }),
+          el('span', {}, el('b', { textContent: o.label }), o.hint ? el('small', { textContent: o.hint }) : ''));
+        b.onclick = () => { onPick(o.value); render(); };
+        box.append(b);
+      });
+      return box;
+    }
+    const countryInput = (placeholder) => el('input', { type: 'text', id: 'country-input', placeholder, autocomplete: 'off', maxLength: 80 });
+    const findCountry = (v) => countries.find((c) => c.toLowerCase() === v.trim().toLowerCase());
+
+    function body(step) {
+      const b = $('body');
+      b.textContent = '';
+      if (step.id === 'nationality') {
+        const i = countryInput('Start typing, e.g. Indonesia');
+        i.setAttribute('list', 'countries'); i.value = state.nationality;
+        i.oninput = () => { state.nationality = i.value; };
+        b.append(i);
+      } else if (step.id === 'level') {
+        b.append(cards(LEVELS, (v) => state.targetLevel === v, (v) => { state.targetLevel = v; }));
+      } else if (step.id === 'funding') {
+        b.append(cards(FUNDING, (v) => state.funding === v, (v) => { state.funding = v; }));
+      } else if (step.id === 'destinations') {
+        const i = countryInput('Add a country…'); i.setAttribute('list', 'countries');
+        const add = el('button', { type: 'button', className: 'btn', textContent: 'Add' });
+        const chips = el('div', { className: 'chips' });
+        const draw = () => {
+          chips.textContent = '';
+          state.destinationCountries.forEach((c) => {
+            const x = el('button', { type: 'button', textContent: '×', ariaLabel: 'Remove ' + c });
+            x.onclick = () => { state.destinationCountries = state.destinationCountries.filter((d) => d !== c); draw(); };
+            chips.append(el('span', { className: 'chip' }, c, x));
+          });
+        };
+        add.onclick = () => {
+          const c = findCountry(i.value);
+          if (!c) { $('err').textContent = 'Please choose a country from the list.'; return; }
+          if (state.destinationCountries.length >= 3) { $('err').textContent = 'You can choose up to 3 countries.'; return; }
+          if (!state.destinationCountries.includes(c)) state.destinationCountries.push(c);
+          i.value = ''; $('err').textContent = ''; draw();
+        };
+        i.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); add.click(); } };
+        b.append(el('div', { className: 'row' }, i, add), chips);
+        draw();
+      } else if (step.id === 'studying') {
+        b.append(cards([{ value: 'yes', label: 'Yes, I am enrolled in a university' }, { value: 'no', label: 'No, I am not enrolled right now' }],
+          (v) => (state.currentlyStudying === null ? false : (v === 'yes') === state.currentlyStudying),
+          (v) => { state.currentlyStudying = v === 'yes'; }));
+      } else if (step.id === 'currentLevel') {
+        b.append(cards(LEVELS.filter((l) => allowedCurrent().includes(l.value)), (v) => state.currentLevel === v, (v) => { state.currentLevel = v; }));
+      } else if (step.id === 'interests') {
+        const all = INTERESTS.map((o) => o.value);
+        const opts = [{ value: 'all', label: 'All of the above', hint: '' }, ...INTERESTS.map((o) => (o.value === 'start_over'
+          ? { ...o, hint: 'Begin a new ' + (DEGREE_NAME[state.targetLevel] || 'degree') + ' abroad from the first year' } : o))];
+        b.append(cards(opts,
+          (v) => (v === 'all' ? all.every((x) => state.interests.includes(x)) : state.interests.includes(v)),
+          (v) => {
+            if (v === 'all') state.interests = all.every((x) => state.interests.includes(x)) ? [] : [...all];
+            else state.interests = state.interests.includes(v) ? state.interests.filter((x) => x !== v) : [...state.interests, v];
+          }, true));
+      } else if (step.id === 'ielts') {
+        b.append(cards([{ value: 'yes', label: 'Yes, I have an IELTS certificate' }, { value: 'no', label: 'No, not yet' }],
+          (v) => (state.hasIelts === null ? false : (v === 'yes') === state.hasIelts), (v) => { state.hasIelts = v === 'yes'; }));
+      } else if (step.id === 'ieltsScore') {
+        const i = el('input', { type: 'text', inputMode: 'decimal', placeholder: 'e.g. 6.5', maxLength: 3, value: state.ieltsScore });
+        i.oninput = () => { state.ieltsScore = i.value.trim(); };
+        const file = el('input', { type: 'file', accept: '.pdf,.png,.jpg,.jpeg' });
+        const st = el('div', { className: 'upload-status' });
+        const c = ieltsInfo;
+        if (ieltsFile) st.textContent = 'Selected: ' + ieltsFile.name + '. It will be uploaded when you press Next.';
+        else if (c) {
+          st.textContent = c.status === 'pending' ? 'Certificate uploaded. Our admin team is reviewing it.'
+            : c.status === 'verified' ? 'Certificate verified. Band score ' + (c.verifiedScore ?? c.score).toFixed(1) + '.'
+            : 'Your last certificate was rejected' + (c.note ? ': ' + c.note : '') + '. You can upload it again.';
+          st.classList.toggle('bad', c.status === 'rejected');
+        }
+        file.onchange = () => {
+          ieltsFile = file.files[0] || null;
+          st.classList.remove('bad');
+          st.textContent = ieltsFile ? 'Selected: ' + ieltsFile.name + '. It will be uploaded when you press Next.' : '';
+        };
+        b.append(i, el('div', { className: 'upload' },
+          el('label', { className: 'upload-label' }, 'Upload your IELTS certificate ', el('em', { textContent: '(optional)' })),
+          el('p', { textContent: 'Your IELTS certificate helps during consultation sessions and lets us recommend universities that match your IELTS level. Our admin team will review your certificate within a few days.' }),
+          file, st));
+      } else if (step.id === 'graduated') {
+        b.append(cards([{ value: 'yes', label: "Yes, I have graduated from my bachelor's degree" }, { value: 'no', label: 'No, not yet' }],
+          (v) => (state.graduated === null ? false : (v === 'yes') === state.graduated), (v) => { state.graduated = v === 'yes'; }));
+      } else if (step.id === 'transcript') {
+        const gpa = el('input', { type: 'text', inputMode: 'decimal', placeholder: 'Your GPA on a 4.0 scale, e.g. 3.65', maxLength: 4 });
+        const file = el('input', { type: 'file', accept: '.pdf,.png,.jpg,.jpeg' });
+        const up = el('button', { type: 'button', className: 'btn', textContent: 'Upload transcript' });
+        const st = el('div', { className: 'hint', style: 'margin:14px 0 0' });
+        const showStatus = () => {
+          const t = transcriptInfo;
+          st.textContent = !t ? '' : t.status === 'pending' ? 'Uploaded (GPA ' + t.gpa.toFixed(2) + '). Waiting for admin verification.'
+            : t.status === 'verified' ? 'Verified GPA: ' + t.verifiedGpa.toFixed(2) : 'Your last upload was rejected' + (t.note ? ': ' + t.note : '') + '. You can upload again.';
+        };
+        up.onclick = async () => {
+          $('err').textContent = '';
+          const fd = new FormData();
+          fd.append('gpa', gpa.value.trim());
+          if (file.files[0]) fd.append('file', file.files[0]);
+          up.disabled = true;
+          const { data } = await api('/api/transcript', { method: 'POST', body: fd }).catch(() => ({ data: {} }));
+          up.disabled = false;
+          if (!data.ok) { $('err').textContent = data.error || 'Upload failed.'; return; }
+          transcriptInfo = (await api('/api/transcript')).data.transcript;
+          gpa.value = ''; file.value = ''; showStatus();
+        };
+        b.append(gpa, el('div', { style: 'height:12px' }), file, el('div', { style: 'height:14px' }), up, st);
+        showStatus();
+      } else if (step.id === 'field') {
+        const dl = el('datalist', { id: 'majors' });
+        const i = el('input', { type: 'text', placeholder: 'Start typing, e.g. Computer', maxLength: 120, value: state.interestMajor, autocomplete: 'off' });
+        i.setAttribute('list', 'majors');
+        let t;
+        i.oninput = () => {
+          state.interestMajor = i.value.trim();
+          clearTimeout(t);
+          t = setTimeout(async () => {
+            const r = (await api('/api/suggest?field=major&q=' + encodeURIComponent(i.value.trim())).catch(() => ({ data: {} }))).data;
+            dl.textContent = '';
+            if (r.ok) dl.append(...r.suggestions.map((m) => el('option', { value: m })));
+          }, 200);
+        };
+        b.append(i, dl);
+      }
+    }
+
+    function validate(step) {
+      if (step.id === 'nationality') {
+        const c = findCountry(state.nationality);
+        if (!c) return 'Please choose your country from the list.';
+        state.nationality = c;
+      }
+      if (step.id === 'level' && !state.targetLevel) return 'Please choose a level.';
+      if (step.id === 'funding' && !state.funding) return 'Please choose an option.';
+      if (step.id === 'studying' && state.currentlyStudying === null) return 'Please choose an option.';
+      if (step.id === 'currentLevel' && !state.currentLevel) return 'Please choose a level.';
+      if (step.id === 'interests' && !state.interests.length) return 'Please choose at least one program type.';
+      if (step.id === 'ielts' && state.hasIelts === null) return 'Please choose an option.';
+      if (step.id === 'ieltsScore') {
+        const n = Number(state.ieltsScore);
+        if (state.ieltsScore === '' || Number.isNaN(n) || n < 0 || n > 9) return 'Enter a score between 0 and 9.';
+      }
+      if (step.id === 'graduated' && state.graduated === null) return 'Please choose an option.';
+      return '';
+    }
+
+    function render() {
+      const steps = active(), step = steps[idx];
+      $('eyebrow').textContent = 'Question ' + (idx + 1) + ' of ' + steps.length;
+      $('title').textContent = step.title;
+      $('hint').textContent = step.hint;
+      $('hint').hidden = !step.hint;
+      $('progress').style.width = ((idx + 1) / steps.length * 100) + '%';
+      $('back').style.visibility = idx === 0 ? 'hidden' : 'visible';
+      $('next').textContent = idx === steps.length - 1 ? 'Finish' : 'Next';
+      $('err').textContent = '';
+      body(step);
+    }
+
+    async function save(payload) {
+      $('next').disabled = true;
+      const { data } = await api('/api/profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .catch(() => ({ data: {} }));
+      if (!data.ok) { $('next').disabled = false; $('err').textContent = data.error || 'Could not save. Is the server running?'; return; }
+      location.href = 'index.html';
+    }
+
+    async function uploadIelts() {          // optional: only when the student chose a file
+      if (!ieltsFile || state.hasIelts !== true) return true;
+      if (ieltsFile.size > 5 * 1024 * 1024) { $('err').textContent = 'The certificate is larger than 5 MB.'; return false; }
+      const fd = new FormData();
+      fd.append('score', state.ieltsScore); fd.append('file', ieltsFile);
+      $('next').disabled = true;
+      const { data } = await api('/api/ielts-certificate', { method: 'POST', body: fd }).catch(() => ({ data: {} }));
+      $('next').disabled = false;
+      if (!data.ok) { $('err').textContent = data.error || 'Upload failed. Is the server running?'; return false; }
+      ieltsFile = null;
+      ieltsInfo = (await api('/api/ielts-certificate').catch(() => ({ data: {} }))).data.certificate || null;
+      return true;
+    }
+
+    $('next').onclick = async () => {
+      const steps = active(), msg = validate(steps[idx]);
+      if (msg) { $('err').textContent = msg; return; }
+      if (steps[idx].id === 'ieltsScore' && !(await uploadIelts())) return;
+      if (idx < steps.length - 1) { idx++; render(); return; }
+      save({ ...state, currentLevel: state.currentlyStudying ? state.currentLevel : '', graduated: bachelorDone(), interests: state.currentlyStudying ? state.interests : [] });
+    };
+    $('back').onclick = () => { if (idx > 0) { idx--; render(); } };
+    $('skip').onclick = () => save({ skipped: true });
+
+    (async function init() {
+      const me = (await api('/api/me').catch(() => ({ data: {} }))).data;
+      if (!me.loggedIn || me.user.role !== 'student') { location.href = 'login.html'; return; }
+      const list = (await api('/api/suggest?field=country&q=').catch(() => ({ data: {} }))).data;
+      countries = list.ok ? list.suggestions : [];
+      $('countries').append(...countries.map((c) => el('option', { value: c })));
+      transcriptInfo = (await api('/api/transcript').catch(() => ({ data: {} }))).data.transcript || null;
+      ieltsInfo = (await api('/api/ielts-certificate').catch(() => ({ data: {} }))).data.certificate || null;
+      const p = (await api('/api/profile').catch(() => ({ data: {} }))).data.profile;
+      if (p && !p.skipped) {                       // editing: start from the saved answers
+        Object.assign(state, { nationality: p.nationality || '', targetLevel: p.target_level || '', funding: p.funding || '',
+          destinationCountries: p.destination_countries || [], currentlyStudying: p.currently_studying,
+          currentLevel: p.current_level || '', interests: p.interests || [],
+          hasIelts: p.has_ielts, ieltsScore: p.ielts_score === null || p.ielts_score === undefined ? '' : String(p.ielts_score),
+          graduated: p.graduated, interestMajor: p.interest_major || '' });
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

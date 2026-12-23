@@ -1,69 +1,25 @@
-# Prerequisites
-*.d
+# Secrets
+.env
+.env.*
+!.env.example
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# Files uploaded by users (transcripts, IELTS, acceptance letters, report images)
+uploads/
 
-# Precompiled Headers
-*.gch
-*.pch
+# Personal files and internal security notes
+CV/
+AUDIT_SCHOLARSEEK.md
 
-# Linker files
-*.ilk
+# Local backups (old copies contain the database password)
+_backup*/
 
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
-
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-# Build directories
-build/
-Build/
-build-*/
-
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
-
-# Temporary files
-*.tmp
+# Tools, caches and large downloads
+__pycache__/
+*.pyc
+.venv/
+venv/
+.playwright-cli/
+.taste-skill/
+.claude/
+*.zip
 *.log
-*.bak
-*.swp
-
-# vcpkg
-vcpkg_installed/
-
-# debug information files
-*.dwo
-
-# test output & cache
-Testing/
-.cache/

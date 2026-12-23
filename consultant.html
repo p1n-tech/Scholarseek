@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultant – ScholarSeek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Same layout as the student chat page (chat.html): list · chat · context, so both sides of a consultation look alike. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --blue:#2563EB; --blue-light:#E8F0FE; --ink:#0B1220; --muted:#6B7280; --border:#E6EAF2; }
+    [hidden] { display:none !important; }
+    body { font-family:'Inter',sans-serif; color:var(--ink); background:#F6F8FC; min-height:100vh; -webkit-font-smoothing:antialiased; }
+    a { color:var(--blue); }
+    nav { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between; height:64px; padding:0 40px; background:rgba(255,255,255,.82); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+    .logo { text-decoration:none; font-weight:800; font-size:1.05rem; letter-spacing:-.4px; color:var(--ink); }
+    .logo span { color:var(--blue); }
+    .logo em { font-style:normal; margin-left:10px; padding:3px 10px; border-radius:50px; background:var(--blue-light); color:#1d4ed8; font-size:.66rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; vertical-align:2px; }
+    .nav-actions { display:flex; align-items:center; gap:12px; }
+    .nav-user { font-size:.85rem; font-weight:600; }
+    .pill { text-decoration:none; font-size:.83rem; font-weight:600; padding:8px 18px; border-radius:50px; border:1.5px solid var(--border); color:var(--ink); background:#fff; white-space:nowrap; }
+    .pill:hover { border-color:#CBD3E1; }
+    .hero { padding:32px 24px 26px; background:#F2F6FF; border-bottom:1px solid var(--border); }
+    .hero-inner { max-width:1280px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:flex-end; gap:16px; }
+    .hero-text { flex:1 1 400px; }
+    .eyebrow { font-size:.75rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#1d4ed8; margin-bottom:6px; }
+    h1 { font-size:2rem; font-weight:800; letter-spacing:-.6px; margin-bottom:6px; }
+    .sub { color:#4B5563; font-size:.95rem; }
+    .online { display:flex; align-items:center; gap:8px; font-size:.82rem; font-weight:600; color:#166534; }
+    .online i { width:8px; height:8px; border-radius:50%; background:#16A34A; }
+    .online.off { color:#6B7280; } .online.off i { background:#9CA3AF; }
+    /* availability switch, styled like the student page's main button */
+    .avail { display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 16px 0 12px; border-radius:12px; background:#fff; border:1px solid var(--border); font-size:.88rem; font-weight:700; cursor:pointer; user-select:none; }
+    .avail input { position:absolute; opacity:0; width:1px; height:1px; }
+    .track { position:relative; width:40px; height:22px; border-radius:22px; background:#D1D5DB; transition:background .2s; }
+    .track::after { content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
+    .avail input:checked + .track { background:#16A34A; }
+    .avail input:checked + .track::after { transform:translateX(18px); }
+    .avail input:focus-visible + .track { outline:2px solid var(--blue); outline-offset:2px; }
+    main { max-width:1280px; margin:0 auto; padding:24px 24px 40px; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:24px; }
+    .layout { display:grid; grid-template-columns:300px minmax(0,1fr) 290px; gap:16px; height:calc(100vh - 250px); min-height:560px; }
+    .list { display:flex; flex-direction:column; min-height:0; background:#fff; border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+    .list-tools { display:flex; flex-direction:column; gap:10px; padding:14px; border-bottom:1px solid #EEF1F6; }
+    .list-search { display:flex; align-items:center; gap:8px; min-height:40px; padding:0 12px; border:1px solid #D7DDE8; border-radius:10px; }
+    .list-search svg { flex:none; width:16px; height:16px; fill:none; stroke:#6B7280; stroke-width:2; stroke-linecap:round; }
+    .list-search input { width:100%; border:none; outline:none; font:inherit; font-size:.86rem; background:none; }
+    .seg { display:flex; gap:3px; padding:3px; background:#F1F4F9; border-radius:10px; }
+    .seg button { flex:1; min-height:32px; border:none; border-radius:8px; background:none; font:inherit; font-size:.74rem; font-weight:500; color:#374151; cursor:pointer; white-space:nowrap; }
+    .seg button[aria-pressed="true"] { background:#fff; font-weight:700; color:var(--ink); box-shadow:0 1px 2px rgba(15,23,42,.1); }
+    #list { flex:1; overflow-y:auto; }
+    .item { display:flex; gap:12px; width:100%; text-align:left; padding:14px 16px; border:none; border-bottom:1px solid #EEF1F6; background:#fff; font:inherit; color:var(--ink); cursor:pointer; }
+    .item:hover { background:#F7F9FE; }
+    .item.on { background:#F5F8FF; box-shadow:inset 3px 0 0 var(--blue); }
+    .item.new:not(.on) { box-shadow:inset 3px 0 0 #F59E0B; }
+    .av { flex:none; width:40px; height:40px; border-radius:12px; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; }
+    .av.round { border-radius:50%; }
+    .item-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+    .item-top { display:flex; align-items:baseline; gap:8px; }
+    .item-top b { flex:1; min-width:0; font-size:.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .item-top time { flex:none; font-size:.7rem; color:var(--muted); }
+    .item small { display:block; color:#4B5563; font-size:.76rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .item .last { color:#374151; font-size:.8rem; }
+    .item-foot { display:flex; align-items:center; justify-content:space-between; margin-top:3px; }
+    .state { display:inline-flex; align-items:center; gap:6px; font-size:.74rem; font-weight:600; color:#6B7280; }
+    .state i { width:8px; height:8px; border-radius:50%; background:#9CA3AF; }
+    .state.active { color:#15803D; } .state.active i { background:#16A34A; }
+    .state.pending { color:#B45309; } .state.pending i { background:#D97706; }
+    .badge { min-width:20px; height:20px; padding:0 6px; border-radius:50px; background:var(--blue); color:#fff; font-size:.7rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
+    .none { padding:18px; color:var(--muted); font-size:.86rem; line-height:1.55; }
+    #pane { min-width:0; }
+    .ctx { background:#fff; border:1px solid var(--border); border-radius:16px; padding:20px; overflow-y:auto; display:flex; flex-direction:column; gap:18px; }
+    .k { font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#4B5563; margin-bottom:8px; }
+    .ctx-uni { display:flex; align-items:center; gap:10px; }
+    .ctx-uni b { display:block; font-size:.9rem; }
+    .ctx-uni small { display:block; font-size:.76rem; color:#4B5563; }
+    .ctx-big { font-size:1.4rem; font-weight:800; }
+    .ctx-split { margin-top:2px; font-size:.76rem; color:#4B5563; }
+    .req { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; font-size:.84rem; }
+    .req span:first-child { color:#4B5563; flex:none; }
+    .req span:last-child { text-align:right; font-weight:600; }
+    .tag { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:50px; font-size:.72rem; font-weight:700; white-space:nowrap; }
+    .tag.good { background:#DCFCE7; color:#166534; } .tag.warn { background:#FEF3C7; color:#92400E; }
+    .ctx ul { padding-left:18px; font-size:.84rem; line-height:1.55; }
+    .ctx-actions { display:flex; flex-direction:column; gap:8px; margin-top:auto; }
+    .ctx-btn { display:flex; align-items:center; justify-content:center; min-height:40px; padding:0 12px; border:1px solid #D7DDE8; border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:.84rem; font-weight:600; text-decoration:none; cursor:pointer; }
+    .ctx-btn:hover { border-color:var(--blue); color:#1d4ed8; }
+    .ctx-note { font-size:.8rem; color:#4B5563; line-height:1.5; }
+    .muted { color:var(--muted); }
+    #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:90; padding:12px 22px; border-radius:50px; background:var(--ink); color:#fff; font-size:.88rem; font-weight:600; box-shadow:0 18px 40px rgba(11,18,32,.35); }
+    @media (max-width:1100px) { .layout { grid-template-columns:280px minmax(0,1fr); } .ctx { grid-column:1 / -1; } }
+    @media (max-width:820px) { nav { padding:0 16px; } .nav-user, .nav-report { display:none; } .layout { grid-template-columns:1fr; height:auto; } .list { max-height:340px; } #pane { height:560px; } }
+    @media (max-width:480px) { .logo em { display:none; } }
+  </style>
+  <script src="motion.js"></script>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">Scholar<span>Seek</span><em>Consultant</em></a>
+    <div class="nav-actions" id="nav-actions" hidden>
+      <span class="nav-user" id="who"></span>
+      <a href="report.html" class="pill nav-report">Report a problem</a>
+      <a href="#" class="pill" id="logout">Logout</a>
+    </div>
+  </nav>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow">Consult</p>
+        <h1>Student consultations</h1>
+        <p class="sub" id="sub">Answer students' questions about programs, documents and applications.</p>
+      </div>
+      <p class="online off" id="online" hidden><i></i><span></span></p>
+      <label class="avail" id="avail-box" hidden><input type="checkbox" id="avail" /><span class="track" aria-hidden="true"></span><span id="avail-text">Offline</span></label>
+    </div>
+  </header>
+  <main>
+    <div class="card" id="gate" hidden><p>Please <a href="consultant_login.html">log in as a consultant</a>.</p></div>
+    <div class="layout" id="layout" hidden>
+      <aside class="list" aria-label="Conversations">
+        <div class="list-tools">
+          <label class="list-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" placeholder="Search conversations" aria-label="Search conversations" /></label>
+          <div class="seg" role="group" aria-label="Filter by status" id="seg"></div>
+        </div>
+        <div id="list"></div>
+      </aside>
+      <div id="pane"></div>
+      <aside class="ctx" id="ctx" aria-label="About this student"></aside>
+    </div>
+  </main>
+  <div id="toast" hidden></div>
+
+  <script src="chatpane.js"></script>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    function el(tag, props, ...kids) {
+      const e = document.createElement(tag);
+      Object.assign(e, props || {});
+      kids.flat().forEach((k) => e.append(k));
+      return e;
+    }
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      let data = {};
+      try { data = await res.json(); } catch (e) { /* non-JSON */ }
+      return { status: res.status, data };
+    }
+    let pane, selected = null, sessions = [], filter = 'all', listSig = '', lastRequests = 0, toastTimer, available = false;
+    const money = (n) => (n == null || Number.isNaN(n) ? 'Not listed' : '$' + Math.round(n).toLocaleString('en-US'));
+    const SHADES = ['#2563EB', '#0EA5E9', '#7C3AED', '#DB2777', '#EA580C', '#16A34A', '#0D9488', '#9333EA', '#DC2626', '#CA8A04'];
+    const shade = (t) => { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return SHADES[h % SHADES.length]; };
+    const initialOf = (name) => {
+      const skip = ['the', 'university', 'universiti', 'universitas', 'universite', 'université', 'of', 'college', 'institute', 'de', 'la'];
+      const w = name.split(/\s+/).find((x) => !skip.includes(x.toLowerCase())) || name || '?';
+      return w.charAt(0).toUpperCase();
+    };
+    function avatar(name, round) {
+      const a = el('span', { className: 'av' + (round ? ' round' : ''), textContent: round ? (name || '?').charAt(0).toUpperCase() : initialOf(name) });
+      a.style.background = shade(name || '?');
+      return a;
+    }
+    const GROUP = { active: 'active', pending: 'pending', ended: 'ended', timeout: 'ended', declined: 'ended' };
+    const LABEL = { pending: 'New request', active: 'Active', ended: 'Ended', timeout: 'No reply', declined: 'Declined' };
+    function ago(iso) {
+      if (!iso) return '';
+      const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+      return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd';
+    }
+    function toast(msg) {
+      const t = $('#toast');
+      t.textContent = msg; t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+    }
+
+    function renderSeg() {
+      const box = $('#seg');
+      box.textContent = '';
+      const n = (g) => sessions.filter((s) => g === 'all' || GROUP[s.status] === g).length;
+      [['all', 'All'], ['pending', 'New'], ['active', 'Active'], ['ended', 'Ended']].forEach(([g, l]) => {
+        const b = el('button', { type: 'button', textContent: l + ' ' + n(g) });
+        b.setAttribute('aria-pressed', String(filter === g));
+        b.onclick = () => { filter = g; listSig = ''; renderList(); };
+        box.append(b);
+      });
+    }
+    function renderList() {
+      const q = $('#q').value.trim().toLowerCase();
+      const shown = sessions.filter((s) => (filter === 'all' || GROUP[s.status] === filter)
+        && (!q || (s.student + ' ' + s.topic + ' ' + s.last).toLowerCase().includes(q)));
+      const sig = JSON.stringify([filter, q, selected, available, shown.map((s) => [s.id, s.status, s.unread, s.last, s.at])]);
+      renderSeg();
+      if (sig === listSig) return;                    // nothing changed since the last refresh: keep the list as it is
+      listSig = sig;
+      const box = $('#list');
+      box.textContent = '';
+      if (!sessions.length) {
+        box.append(el('div', { className: 'none', textContent: available ? 'No conversations yet. New requests appear here as soon as a student writes.' : 'You are offline. Switch to Online to receive new requests.' }));
+        return;
+      }
+      if (!shown.length) { box.append(el('div', { className: 'none', textContent: filter === 'pending' && !available ? 'You are offline. Switch to Online to receive new requests.' : 'No conversations match this filter.' })); return; }
+      shown.forEach((s) => {
+        const st = GROUP[s.status] === 'ended' ? 'ended' : s.status;
+        const b = el('button', { type: 'button', className: 'item' + (s.status === 'pending' ? ' new' : '') + (s.id === selected ? ' on' : '') },
+          avatar(s.student, true),
+          el('span', { className: 'item-body' },
+            el('span', { className: 'item-top' }, el('b', { textContent: s.student }), el('time', { dateTime: s.at || '', textContent: ago(s.at) })),
+            el('small', { textContent: s.topic }),
+            el('small', { className: 'last', textContent: s.last || (s.status === 'pending' ? 'Waiting for a reply' : 'No messages yet') }),
+            el('span', { className: 'item-foot' }, el('span', { className: 'state ' + st }, el('i', {}), LABEL[s.status] || s.status),
+              s.unread ? el('span', { className: 'badge', textContent: s.unread, ariaLabel: s.unread + ' unread' }) : '')));
+        if (s.id === selected) b.setAttribute('aria-current', 'true');
+        b.onclick = () => select(s.id);
+        box.append(b);
+      });
+    }
+
+    const FUNDING = { scholarship: 'Scholarships', self_funded: 'Self-funded', both: 'Scholarships + self-funded' };
+    const INTERESTS = { exchange: 'Student exchange', credit_transfer: 'Credit transfer', double_degree: 'Double degree', start_over: 'Start over abroad' };
+    const row = (k, v) => el('div', { className: 'req' }, el('span', { textContent: k }), typeof v === 'string' ? el('span', { textContent: v }) : v);
+    const since = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+    // Right column: the student first (who you are talking to), then the program the chat is about.
+    let ctxSeq = 0;
+    async function renderContext(id) {
+      const box = $('#ctx'), my = ++ctxSeq;
+      box.textContent = '';
+      if (!id) { box.append(el('p', { className: 'ctx-note', textContent: 'Choose a conversation to see the student and the program it is about.' })); return; }
+      const [party, prog] = await Promise.all([
+        api('/api/consult/party?id=' + id + '&who=student').then((r) => r.data).catch(() => ({})),
+        api('/api/consult/program?id=' + id).then((r) => r.data).catch(() => ({})),
+      ]);
+      if (my !== ctxSeq) return;
+
+      const who = el('div', {}, el('p', { className: 'k', textContent: 'About this student' }));
+      if (party.ok) {
+        who.append(el('div', { className: 'ctx-uni' }, avatar(party.name, true),
+          el('div', {}, el('b', { textContent: party.name }), el('small', { textContent: party.since ? 'Member since ' + since(party.since) : 'Name shown in full once you reply' }))));
+        const p = party.profile;
+        if (!party.shared || !p) who.append(el('p', { className: 'ctx-note', style: 'margin-top:10px', textContent: 'This student chose not to share their preferences.' }));
+        else {
+          const rows = el('div', { style: 'margin-top:10px' },
+            row('Nationality', p.nationality), row('Applying for', p.target_level), row('Funding', FUNDING[p.funding] || p.funding),
+            row('Destination', p.destination_countries.length ? p.destination_countries.join(', ') : 'Any country'),
+            row('Currently studying', p.currently_studying ? 'Yes' + (p.current_level ? ' (' + p.current_level + ')' : '') : 'No'));
+          if (p.currently_studying && p.interests.length) rows.append(row('Interested in', p.interests.map((i) => INTERESTS[i] || i).join(', ')));
+          const cert = { verified: el('span', { className: 'tag good', textContent: '✓ Verified' }), pending: el('span', { className: 'tag warn', textContent: 'Not checked yet' }) }[p.ielts_certificate];
+          rows.append(row('IELTS', p.has_ielts && p.ielts_score !== null
+            ? el('span', {}, p.ielts_score.toFixed(1) + ' ', cert || el('span', { className: 'muted', textContent: '(no certificate)' }))
+            : 'No IELTS yet'));
+          if (p.has_ielts && (p.ielts_certificate === 'verified' || p.ielts_certificate === 'pending') && party.since)
+            rows.append(row('Certificate', el('a', { href: '/api/consult/ielts-file?id=' + id, target: '_blank', rel: 'noopener', textContent: 'Open ↗' })));
+          who.append(rows);
+        }
+      } else who.append(el('p', { className: 'ctx-note', textContent: 'Student details are not available.' }));
+      box.append(who);
+
+      if (!prog.ok) {
+        box.append(el('div', {}, el('p', { className: 'k', textContent: 'General question' }),
+          el('p', { className: 'ctx-note', textContent: 'This chat is not about one program.' })));
+        return;
+      }
+      const u = prog.university, p = prog.program;
+      box.append(el('div', {}, el('p', { className: 'k', textContent: 'About this program' }),
+        el('div', { className: 'ctx-uni' }, avatar(u.name), el('div', {}, el('b', { textContent: u.name }),
+          el('small', { textContent: p ? p.major + ' · ' + p.level : [u.city, u.country].filter(Boolean).join(', ') })))));
+      if (p) {
+        box.append(el('div', {}, el('p', { className: 'k', textContent: 'Cost per year' }),
+          el('div', { className: 'ctx-big', textContent: p.total == null ? 'Fee not listed' : money(p.total) }),
+          el('div', { className: 'ctx-split', textContent: 'Tuition ' + money(p.tuition) + ' · Living ' + money(u.living / 12) + ' / month' })));
+        box.append(el('div', {}, el('p', { className: 'k', textContent: 'Requirements' }),
+          row('Min. GPA', p.minGpa != null ? p.minGpa.toFixed(2) : 'Not specified'),
+          row('Min. IELTS', p.minIelts != null ? p.minIelts.toFixed(1) : 'Not specified')));
+      }
+      box.append(el('div', {}, el('p', { className: 'k', textContent: 'Scholarships' }),
+        prog.scholarships.length ? el('ul', {}, prog.scholarships.slice(0, 3).map((t) => el('li', { textContent: t }))) : el('p', { className: 'ctx-note', textContent: 'None listed.' })));
+      const actions = el('div', { className: 'ctx-actions' },
+        el('a', { className: 'ctx-btn', href: 'universities.html?university=' + encodeURIComponent(u.id) + '&name=' + encodeURIComponent(u.name), target: '_blank', rel: 'noopener', textContent: 'Open in Search ↗' }));
+      if (/^https?:\/\//i.test(u.website)) actions.append(el('a', { className: 'ctx-btn', href: u.website, target: '_blank', rel: 'noopener noreferrer', textContent: 'Official website ↗' }));
+      box.append(actions);
+    }
+
+    function select(id) {
+      selected = id;
+      history.replaceState(null, '', 'consultant.html?session=' + id);
+      pane.open(id);
+      renderList();
+      renderContext(id);
+    }
+
+    async function refresh() {
+      const { status, data } = await api('/api/consultant/inbox').catch(() => ({ status: 0, data: {} }));
+      if (status === 403) { location.href = 'consultant_login.html'; return; }
+      if (!data.ok) return;
+      // a request someone else took disappears from the list; if it was open, close it
+      if (selected && !data.requests.some((r) => r.id === selected) && !data.chats.some((c) => c.id === selected)) {
+        toast('This chat was taken by another consultant.');
+        pane.close(); selected = null; renderContext(null);
+      }
+      sessions = data.requests.map((r) => ({ ...r, status: 'pending', unread: 0 })).concat(data.chats);
+      available = data.available;
+      $('#avail').checked = available;
+      $('#avail-text').textContent = available ? 'Online' : 'Offline';
+      const on = $('#online');
+      on.hidden = false;
+      on.classList.toggle('off', !available);
+      on.querySelector('span').textContent = available
+        ? (data.requests.length ? data.requests.length + ' student' + (data.requests.length === 1 ? '' : 's') + ' waiting' : 'You are online. No one is waiting')
+        : 'You are offline. Students cannot reach you';
+      if (data.requests.length > lastRequests) toast('New request from ' + data.requests[data.requests.length - 1].student);
+      lastRequests = data.requests.length;
+      const unread = data.chats.reduce((n, c) => n + c.unread, 0) + data.requests.length;
+      document.title = (unread ? '(' + unread + ') ' : '') + 'Consultant – ScholarSeek';
+      renderList();
+    }
+
+    (async function init() {
+      const me = (await api('/api/me').catch(() => ({ data: {} }))).data;
+      if (!me.loggedIn || me.user.role !== 'consultant') { $('#gate').hidden = false; return; }
+      $('#who').textContent = 'Hi, ' + me.user.name;
+      $('#nav-actions').hidden = false; $('#layout').hidden = false; $('#avail-box').hidden = false;
+      pane = ScholarChatPane.mount($('#pane'), {
+        role: 'consultant', empty: 'Select a request or one of your chats.',
+        onTaken: () => { toast('Another consultant already took this chat.'); pane.close(); selected = null; renderContext(null); refresh(); },
+        onGone: () => { selected = null; pane.close(); renderContext(null); refresh(); },
+        onUpdate: (s) => {   // once a request is taken the student's full name and details become visible
+          const id = pane.current(), known = sessions.find((x) => x.id === id);
+          if (known && known.status === 'pending' && s.status === 'active') { known.status = 'active'; refresh(); renderContext(id); }
+        },
+      });
+      $('#avail').onchange = async () => {
+        await api('/api/consultant/availability', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ available: $('#avail').checked }) });
+        listSig = '';
+        refresh();
+      };
+      $('#logout').onclick = async (e) => { e.preventDefault(); await api('/api/logout', { method: 'POST', body: new URLSearchParams({}) }); location.href = 'consultant_login.html'; };
+      $('#q').addEventListener('input', renderList);
+      await refresh();
+      const wanted = parseInt(new URLSearchParams(location.search).get('session'), 10);
+      if (wanted && sessions.some((s) => s.id === wanted)) select(wanted);
+      else if (sessions.length) select(sessions[0].id);
+      else renderContext(null);
+      setInterval(refresh, 2500);
+    })();
+  </script>
+  <script src="menu.js"></script>
+</body>
+</html>

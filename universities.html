@@ -3,117 +3,620 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Universities – ScholarSeek</title>
+  <title>Search universities and programs – ScholarSeek</title>
+  <meta name="description" content="Search every university program on ScholarSeek by field, country, level and total yearly cost." />
+  <meta name="theme-color" content="#F7F8FB" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* ============================================================
+       ScholarSeek · Search
+       Motion in three places only: the header's entrance on load, the results changing after a search,
+       and every control answering the pointer. Nothing moves because the page scrolls.
+       ============================================================ */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --blue:#2563EB; --blue-dark:#1d4ed8; --blue-light:#DBEAFE; --text:#111827; --muted:#6B7280; --border:#E5E7EB; }
+    :root {
+      --ink:#0B1220; --text:#1A2233; --muted:#5B6478; --faint:#8A93A6;
+      --line:#E3E7EF; --line-2:#EEF1F6; --ground:#F7F8FB; --surface:#fff; --field:#F3F5F9;
+      --brand:#2563EB; --brand-ink:#1D4ED8; --brand-tint:#EEF3FF; --brand-ring:rgba(37,99,235,.16);
+      --green:#15803D; --green-tint:#E8F7EE; --amber:#B45309; --amber-tint:#FEF4E2; --red:#DC2626;
+      --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:20px;
+      --ease:cubic-bezier(.2,.8,.2,1);            /* every UI step */
+      --ease-enter:cubic-bezier(.22,1,.36,1);     /* things arriving and settling */
+      --m-in:150ms; --m-out:120ms; --m-press:90ms;
+      --shadow-1:0 1px 2px rgba(11,18,32,.04), 0 1px 1px rgba(11,18,32,.03);
+      --shadow-2:0 1px 2px rgba(11,18,32,.04), 0 8px 24px -6px rgba(11,18,32,.10);
+      --shadow-3:0 2px 4px rgba(11,18,32,.04), 0 24px 48px -12px rgba(11,18,32,.18);
+      --wrap:1240px; --gut:32px;
+    }
     [hidden] { display: none !important; }
-    body { font-family: 'Inter', sans-serif; color: var(--text); background: #F9FAFB; min-height: 100vh; }
-    a { color: var(--blue); }
+    html { -webkit-text-size-adjust: 100%; }
+    body { font-family:'Inter',system-ui,sans-serif; color:var(--text); background:var(--ground); min-height:100vh; -webkit-font-smoothing:antialiased; font-feature-settings:'cv11','ss01'; }
+    a { color: var(--brand); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .wrap { width:100%; max-width:var(--wrap); margin:0 auto; padding-inline:var(--gut); }
+    .num-tab { font-variant-numeric: tabular-nums; }
 
-    nav { display:flex; align-items:center; justify-content:space-between; padding:14px 40px; background:#fff; border-bottom:1px solid var(--border); }
-    .nav-logo { display:flex; align-items:center; gap:8px; text-decoration:none; font-weight:800; letter-spacing:-0.5px; color:var(--text); }
-    .nav-logo span span { color: var(--blue); }
-    .nav-links { display:flex; gap:22px; }
-    .nav-links a { text-decoration:none; font-size:.9rem; font-weight:500; color:var(--muted); }
-    .nav-links a:hover, .nav-links a.active { color: var(--blue); }
-    .nav-actions { display:flex; align-items:center; gap:10px; }
-    .nav-user { font-size:.85rem; font-weight:600; margin-right:6px; }
-    .btn-outline-sm, .btn-primary-sm { text-decoration:none; font-size:.85rem; font-weight:600; padding:8px 18px; border-radius:50px; }
-    .btn-outline-sm { border:1.5px solid #D1D5DB; color:var(--text); background:#fff; }
-    .btn-primary-sm { background:var(--blue); color:#fff; border:1.5px solid var(--blue); }
+    /* ---------- navbar (menu.js adds the links and the side menu) ---------- */
+    body > nav { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between; height:64px; padding:0 var(--gut); background:rgba(255,255,255,.8); backdrop-filter:saturate(1.4) blur(14px); -webkit-backdrop-filter:saturate(1.4) blur(14px); border-bottom:1px solid var(--line); }
+    .nav-logo { display:flex; align-items:center; gap:9px; text-decoration:none; font-weight:800; font-size:1.05rem; letter-spacing:-.4px; color:var(--ink); }
+    .nav-logo svg { width:30px; height:30px; }
+    .nav-logo span span { color:var(--brand); }
+    .nav-actions { display:flex; align-items:center; gap:12px; }
+    .nav-user { font-size:.85rem; font-weight:600; color:var(--text); }
+    .btn-outline-sm, .btn-primary-sm { text-decoration:none; font-size:.83rem; font-weight:600; padding:8px 18px; border-radius:50px; transition:background-color var(--m-out) var(--ease), border-color var(--m-out) var(--ease), color var(--m-out) var(--ease), transform var(--m-out) var(--ease); }
+    .btn-outline-sm { border:1px solid var(--line); color:var(--text); background:#fff; }
+    .btn-outline-sm:hover { border-color:#C9D0DD; background:#FAFBFD; }
+    .btn-primary-sm { background:var(--brand); color:#fff; border:1px solid var(--brand); }
 
-    main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
-    h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
-    .sub { color: var(--muted); margin-bottom: 24px; font-size: .95rem; }
+    /* ---------- header ---------- */
+    .hero { position:relative; z-index:5; isolation:isolate; padding:56px 0 40px;   /* no overflow:hidden: the suggestion lists drop out of the header */ border-bottom:1px solid var(--line); background:
+      radial-gradient(900px 360px at 88% -20%, rgba(37,99,235,.11), transparent 62%),
+      radial-gradient(700px 300px at -10% 120%, rgba(14,165,233,.06), transparent 60%), var(--ground); }
+    .hero::before { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+      background-image:linear-gradient(var(--line-2) 1px, transparent 1px), linear-gradient(90deg, var(--line-2) 1px, transparent 1px);
+      background-size:56px 56px; background-position:-1px -1px;
+      -webkit-mask-image:radial-gradient(ellipse 70% 90% at 70% 0%, #000 20%, transparent 75%); mask-image:radial-gradient(ellipse 70% 90% at 70% 0%, #000 20%, transparent 75%); opacity:.9; }
+    .hero-grid { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:40px; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; margin-bottom:16px; font-size:.75rem; font-weight:600; letter-spacing:.02em; color:var(--brand-ink); }
+    .eyebrow i { width:6px; height:6px; border-radius:50%; background:var(--brand); box-shadow:0 0 0 4px var(--brand-ring); }
+    h1 { font-family:'Inter Tight','Inter',sans-serif; font-size:clamp(2.25rem, 4.6vw, 3.6rem); font-weight:600; letter-spacing:-.035em; line-height:1.02; color:var(--ink); max-width:14ch; text-wrap:balance; }
+    .sub { margin-top:16px; color:var(--muted); font-size:1.02rem; line-height:1.6; max-width:52ch; }
+    .hero-stats { display:flex; gap:0; padding:6px 0; }
+    .hero-stats > div { padding:2px 24px; border-left:1px solid var(--line); }
+    .hero-stats > div:first-child { border-left:none; padding-left:0; }
+    .hero-stats dd { font-family:'Inter Tight','Inter',sans-serif; font-size:1.75rem; font-weight:600; letter-spacing:-.03em; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.1; }
+    .hero-stats dt { margin-top:4px; font-size:.75rem; font-weight:500; color:var(--muted); }
 
-    .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px; }
-    .filters { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:14px; align-items:end; }
-    .filters label { display:block; font-size:.78rem; font-weight:500; margin-bottom:5px; }
-    .filters input { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font:inherit; font-size:.9rem; outline:none; }
-    .filters input:focus, textarea:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
-    .btn { padding:11px 22px; background:var(--blue); color:#fff; border:none; border-radius:50px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; }
-    .btn:hover { background: var(--blue-dark); }
+    /* search bar */
+    .searchbar { position:relative; display:flex; align-items:stretch; gap:0; margin-top:32px; padding:6px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-2); transition:border-color var(--m-in) var(--ease), box-shadow 200ms var(--ease); }
+    .searchbar:focus-within { border-color:#BFD0FA; box-shadow:0 0 0 4px var(--brand-ring), var(--shadow-2); }
+    .sb-field { position:relative; display:flex; align-items:center; gap:12px; min-height:52px; padding:0 16px; border-radius:var(--r); transition:background-color var(--m-in) var(--ease); }
+    .sb-field:hover { background:#FAFBFD; }
+    .sb-field:focus-within { background:transparent; }
+    .sb-field > svg { flex:none; width:18px; height:18px; fill:none; stroke:var(--faint); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:stroke var(--m-in) var(--ease); }
+    .sb-field:focus-within > svg { stroke:var(--brand); }
+    .sb-field input { width:100%; min-width:0; border:none; outline:none; background:none; font-size:.98rem; color:var(--ink); }
+    .sb-field input::placeholder { color:var(--faint); }
+    .sb-kw { flex:1.7 1 0; } .sb-country { flex:1 1 0; }
+    .sb-country::before { content:''; position:absolute; left:0; top:12px; bottom:12px; width:1px; background:var(--line); }
+    kbd.sb-key { flex:none; min-width:22px; height:22px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--line); border-bottom-width:2px; border-radius:6px; background:#fff; color:var(--faint); font:600 .72rem 'Inter',sans-serif; transition:opacity var(--m-in) var(--ease); }
+    .sb-kw:focus-within kbd.sb-key { opacity:0; }
+    .searchbar .suggest { left:0; right:0; margin-top:10px; }
+
+    /* ---------- buttons ---------- */
+    .btn { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 22px; background:var(--brand); color:#fff; border:none; border-radius:var(--r); font-weight:600; font-size:.92rem; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(29,78,216,.3);
+      transition:background-color var(--m-out) var(--ease), transform var(--m-out) var(--ease), box-shadow var(--m-out) var(--ease); }
+    .btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transition:transform var(--m-out) var(--ease); }
+    @media (hover:hover) and (pointer:fine) {
+      .btn:hover:not(:disabled) { background:#1E55D6; transform:translateY(-1px); transition-duration:var(--m-in); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px -4px rgba(37,99,235,.45); }
+      .btn:hover:not(:disabled) svg { transform:translateX(3px); transition-duration:var(--m-in); }
+    }
+    .btn:active:not(:disabled) { transform:translateY(1px) scale(.985); transition-duration:var(--m-press); }
     .btn:disabled { opacity:.6; cursor:default; }
+    .searchbar .btn { min-height:52px; padding:0 24px 0 26px; }
+    .btn-link { border:none; background:none; color:var(--muted); font-size:.84rem; font-weight:600; cursor:pointer; padding:6px 2px; border-radius:6px; transition:color var(--m-in) var(--ease); }
+    .btn-link:hover { color:var(--ink); }
 
-    #status { margin: 18px 0 10px; color: var(--muted); font-size: .9rem; }
-    .error { color:#DC2626; }
-    .table-wrap { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:.88rem; background:#fff; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
-    th, td { padding:12px 14px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
-    th { background:#F3F4F6; font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-    tbody tr { cursor:pointer; }
-    tbody tr:hover { background:#F0F6FF; }
-    .uni-name { font-weight:600; color:var(--blue); }
-    .badge { display:inline-block; font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:50px; background:var(--blue-light); color:var(--blue-dark); margin-right:4px; }
+    /* ---------- layout ---------- */
+    main { padding-top:32px; padding-bottom:96px; }
+    .layout { display:grid; grid-template-columns:272px minmax(0,1fr); gap:40px; align-items:start; }
 
-    #overlay { position:fixed; inset:0; background:rgba(17,24,39,.5); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto; z-index:50; }
-    #detail { background:#fff; border-radius:16px; max-width:720px; width:100%; padding:28px; position:relative; }
-    #close { position:absolute; top:14px; right:18px; border:none; background:none; font-size:1.6rem; cursor:pointer; color:var(--muted); }
-    #detail h2 { font-size:1.4rem; margin-bottom:4px; padding-right:30px; }
-    #detail h3 { font-size:.95rem; margin:20px 0 8px; }
-    #detail ul { padding-left:20px; font-size:.9rem; line-height:1.6; }
-    .meta { color:var(--muted); font-size:.9rem; margin-bottom:10px; }
-    .review { border-top:1px solid var(--border); padding:10px 0; font-size:.88rem; }
+    /* ---------- filters ---------- */
+    .side { position:sticky; top:88px; max-height:calc(100vh - 104px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--line) transparent; padding-right:4px; margin-right:-4px; }
+    .side-head { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; }
+    .side-head h2 { font-size:.95rem; font-weight:700; color:var(--ink); letter-spacing:-.01em; }
+    .side-head > span { display:flex; align-items:center; gap:6px; }
+    .f-group { padding:18px 0; border-top:1px solid var(--line); }
+    .side fieldset { border:0; min-width:0; }
+    .side .f-group { border-top:1px solid var(--line); }
+    .side legend, .side .lbl { display:block; margin-bottom:10px; font-size:.78rem; font-weight:600; color:var(--ink); }
+    .side legend { float:left; width:100%; padding:0; }          /* keeps the legend inside the box, so the divider line stays whole */
+    .side legend + * { clear:both; }
+    .side input:not([type=radio]):not([type=checkbox]) { width:100%; height:42px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--surface); font-size:.9rem; color:var(--ink); outline:none; transition:border-color 140ms var(--ease), box-shadow 140ms var(--ease); }
+    .side input:not([type=radio]):not([type=checkbox]):hover { border-color:#CBD3E1; }
+    .side input:not([type=radio]):not([type=checkbox]):focus { border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-ring); }
+    .side input::placeholder { color:var(--faint); }
+
+    /* level: segmented control, the indicator slides by transform */
+    .seg { position:relative; display:grid; grid-template-columns:.75fr 1.3fr 1.2fr .75fr; padding:3px; background:#ECEFF5; border-radius:11px; }
+    .seg-ind { position:absolute; top:3px; bottom:3px; left:0; width:25%; border-radius:8px; background:#fff; box-shadow:0 1px 2px rgba(11,18,32,.08), 0 1px 1px rgba(11,18,32,.04); transform:translateX(var(--seg-x, 3px)); transition:transform 240ms var(--ease); pointer-events:none; }
+    .seg label { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; min-height:34px; padding:0 2px; border-radius:8px; font-size:.76rem; font-weight:600; color:var(--muted); cursor:pointer; white-space:nowrap; transition:color var(--m-in) var(--ease); }
+    .seg label:hover { color:var(--ink); }
+    .seg input { position:absolute; opacity:0; pointer-events:none; }
+    .seg label:has(input:checked) { color:var(--ink); }
+    .seg label:has(input:focus-visible) { outline:2px solid var(--brand); outline-offset:1px; }
+    .level-note { display:block; margin-top:10px; color:var(--brand-ink); font-size:.74rem; font-weight:500; line-height:1.45; }
+
+    /* budget rows: a custom radio dot */
+    .opt { position:relative; display:flex; align-items:center; gap:10px; min-height:40px; padding:0 10px; margin:0 -10px; border-radius:9px; font-size:.86rem; font-weight:500; color:var(--text); cursor:pointer; transition:background-color var(--m-in) var(--ease); }
+    .opt:hover { background:rgba(11,18,32,.035); }
+    .opt input { position:absolute; opacity:0; pointer-events:none; }
+    .opt .dot { flex:none; position:relative; width:16px; height:16px; border-radius:50%; border:1.5px solid #C3CBD9; background:#fff; transition:border-color var(--m-in) var(--ease); }
+    .opt .dot::after { content:''; position:absolute; inset:3px; border-radius:50%; background:var(--brand); transform:scale(0); transition:transform 180ms var(--ease-enter); }
+    .opt input:checked + .dot { border-color:var(--brand); }
+    .opt input:checked + .dot::after { transform:scale(1); }
+    .opt input:focus-visible + .dot { outline:2px solid var(--brand); outline-offset:2px; }
+    .opt-text { flex:1; display:flex; align-items:baseline; justify-content:space-between; gap:8px; min-width:0; font-variant-numeric:tabular-nums; }
+    .opt-text small { font-size:.72rem; color:var(--faint); white-space:nowrap; }
+    .hint, .side-note { margin-top:10px; font-size:.74rem; color:var(--muted); line-height:1.5; }
+
+    .scores { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .scores label { display:block; margin-bottom:6px; font-size:.72rem; font-weight:500; color:var(--muted); }
+
+    /* switches */
+    .sw { position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:40px; font-size:.86rem; font-weight:500; color:var(--text); cursor:pointer; }
+    .sw input { position:absolute; opacity:0; pointer-events:none; }
+    .sw .knob { flex:none; position:relative; width:34px; height:20px; border-radius:20px; background:#D5DBE6; transition:background-color 180ms var(--ease); }
+    .sw .knob::before { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(11,18,32,.25); transition:transform 180ms var(--ease); }
+    .sw:hover .knob { background:#C6CEDC; }
+    .sw input:checked + .knob { background:var(--brand); }
+    .sw input:checked + .knob::before { transform:translateX(14px); }
+    .sw:active .knob::before { width:20px; }
+    .sw:active input:checked + .knob::before { transform:translateX(10px); }
+    .sw input:focus-visible + .knob { outline:2px solid var(--brand); outline-offset:2px; }
+
+    /* ---------- suggestions (typeahead) ---------- */
+    .combo { position:relative; }
+    .suggest { position:absolute; top:100%; left:0; right:0; z-index:30; margin-top:6px; padding:6px; list-style:none; background:#fff; border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow-3); max-height:280px; overflow-y:auto; transform-origin:50% 0; animation:pop-in 180ms var(--ease-enter); }
+    .suggest li { padding:9px 11px; border-radius:8px; font-size:.9rem; cursor:pointer; color:var(--text); }
+    .suggest li.active, .suggest li:hover { background:var(--brand-tint); }
+    .suggest li.empty { color:var(--muted); cursor:default; }
+    .suggest li.empty:hover { background:none; }
+    .suggest strong { color:var(--brand-ink); font-weight:700; }
+
+    /* ---------- results header ---------- */
+    .res { min-width:0; }
+    .res-head { display:flex; flex-wrap:wrap; align-items:center; gap:10px 8px; margin:0 0 14px; min-height:40px; }
+    #status { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.9rem; margin-right:4px; }
+    #status b { color:var(--ink); font-weight:700; }
+    #status.error { color:var(--red); }
+    .spin { width:14px; height:14px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--brand); animation:spin 800ms linear infinite; }
+    .chip { display:inline-flex; align-items:center; gap:2px; height:28px; padding:0 4px 0 11px; border-radius:50px; background:var(--surface); border:1px solid var(--line); color:var(--text); font-size:.78rem; font-weight:600; animation:pop-in 220ms var(--ease-enter) backwards; }
+    .chip button { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border:none; border-radius:50%; background:none; color:var(--faint); font-size:.95rem; line-height:1; cursor:pointer; transition:background-color var(--m-in) var(--ease), color var(--m-in) var(--ease); }
+    .chip button:hover { background:var(--field); color:var(--ink); }
+    #chips.still .chip { animation:none; }
+    .sort { margin-left:auto; display:flex; align-items:center; gap:8px; font-size:.82rem; color:var(--muted); }
+    .sort select { appearance:none; -webkit-appearance:none; height:38px; padding:0 34px 0 12px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235B6478' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; border:1px solid var(--line); border-radius:10px; font-size:.85rem; font-weight:600; color:var(--ink); cursor:pointer; outline:none; transition:border-color var(--m-in) var(--ease), box-shadow var(--m-in) var(--ease); }
+    .sort select:hover { border-color:#CBD3E1; }
+    .sort select:focus-visible { border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-ring); }
+    #pick-banner { margin:0 0 14px; padding:12px 16px; border-radius:var(--r); background:var(--green-tint); color:#14532D; font-size:.88rem; line-height:1.5; }
+
+    /* ---------- scholarships ---------- */
+    #schol { margin:0 0 20px; }
+    .schol-head { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:10px 10px 10px 12px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-1); }
+    .schol-icon { flex:none; width:34px; height:34px; border-radius:10px; background:var(--amber-tint); display:flex; align-items:center; justify-content:center; }
+    .schol-icon svg { width:17px; height:17px; fill:#F59E0B; stroke:#B45309; stroke-width:1.4; stroke-linejoin:round; }
+    .schol-head h2 { font-size:.92rem; font-weight:700; color:var(--ink); }
+    .schol-count { min-width:24px; padding:2px 8px; border-radius:50px; background:var(--ink); color:#fff; font-size:.7rem; font-weight:700; text-align:center; font-variant-numeric:tabular-nums; }
+    .schol-sub { color:var(--muted); font-size:.8rem; }
+    .schol-tools { margin-left:auto; display:flex; align-items:center; gap:6px; }
+    .schol-arrow { width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:50%; background:#fff; color:var(--ink); font-size:1rem; line-height:1; cursor:pointer; transition:border-color var(--m-in) var(--ease), background-color var(--m-in) var(--ease), transform var(--m-press) var(--ease); }
+    .schol-arrow:hover:not(:disabled) { border-color:#C3CBD9; background:#FAFBFD; }
+    .schol-arrow:active:not(:disabled) { transform:scale(.94); }
+    .schol-arrow:disabled { opacity:.35; cursor:default; }
+    .schol-toggle { display:inline-flex; align-items:center; gap:4px; min-height:32px; padding:0 12px; border:none; border-radius:8px; background:var(--brand-tint); color:var(--brand-ink); font-size:.82rem; font-weight:600; cursor:pointer; transition:background-color var(--m-in) var(--ease); }
+    .schol-toggle:hover { background:#E1EAFF; }
+    .schol-row { display:flex; gap:12px; margin-top:12px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; padding:2px 2px 10px; scrollbar-width:none; }
+    .schol-row::-webkit-scrollbar { display:none; }
+    .schol-row.more-right { -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent); }
+    .schol-row:not([hidden]) .schol-card { animation:rise-in 420ms var(--ease-enter) backwards; animation-delay:calc(var(--i, 0) * 40ms); }
+    .schol-card { flex:0 0 222px; scroll-snap-align:start; display:flex; flex-direction:column; gap:9px; height:138px; padding:14px 15px; text-align:left; color:var(--text); background:#fff; border:1px solid var(--line); border-radius:14px; cursor:pointer; transition:transform 120ms var(--ease), border-color 120ms var(--ease), box-shadow 120ms var(--ease); }
+    @media (hover:hover) and (pointer:fine) { .schol-card:hover { transform:translateY(-2px); border-color:#C9D3E6; box-shadow:var(--shadow-2); transition-duration:180ms; } }
+    .schol-top { display:flex; align-items:center; gap:8px; min-width:0; }
+    .schol-flag { flex:none; display:flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; color:#fff; font-size:.62rem; font-weight:800; letter-spacing:.02em; }
+    .schol-flag svg { width:14px; height:14px; fill:none; stroke:#fff; stroke-width:2; }
+    .schol-dest { color:var(--muted); font-size:.75rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .schol-name { font-size:.9rem; font-weight:600; color:var(--ink); line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .schol-tags { display:flex; gap:6px; margin-top:auto; }
+    .schol-tags span { font-size:.68rem; font-weight:600; padding:3px 9px; border-radius:50px; background:var(--field); color:var(--muted); white-space:nowrap; }
+    .schol-tags span.fund { background:var(--green-tint); color:var(--green); }
+
+    /* ---------- results list ---------- */
+    .results-wrap { position:relative; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-1); overflow:hidden; }
+    .r-cols, .r-row { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1.2fr) 176px 132px; gap:20px; align-items:center; padding:0 20px; }
+    .r-cols { height:40px; border-bottom:1px solid var(--line-2); background:#FBFCFE; font-size:.7rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--faint); }
+    .r-cols span:nth-child(3) { text-align:right; }
+    .r-list { list-style:none; transition:opacity 200ms var(--ease); }
+    .results-wrap.busy .r-list { opacity:.45; }
+    .r-row { position:relative; min-height:84px; padding-top:16px; padding-bottom:16px; border-bottom:1px solid var(--line-2); cursor:pointer; outline:none; transition:background-color var(--m-out) var(--ease); }
+    .r-row:last-child { border-bottom:none; }
+    .r-row::before { content:''; position:absolute; left:0; top:10px; bottom:10px; width:3px; border-radius:0 3px 3px 0; background:var(--brand); transform:scaleY(0); transition:transform 180ms var(--ease); }
+    .r-row:hover, .r-row:focus-visible { background:#F8FAFE; transition-duration:var(--m-in); }
+    .r-row:hover::before, .r-row:focus-visible::before { transform:scaleY(1); }
+    .r-row:focus-visible { box-shadow:inset 0 0 0 2px var(--brand); }
+    .r-list.enter .r-row { animation:rise-in 460ms var(--ease-enter) backwards; animation-delay:calc(min(var(--i, 0), 10) * 32ms); }
+    .r-row.picked { background:#F1FAF4; }
+    .r-row.picked:hover { background:#E8F6EE; }
+    .r-row.picked::before { background:#1F9D55; transform:scaleY(1); }
+
+    .u-cell { display:flex; align-items:center; gap:12px; min-width:0; }
+    .u-av { flex:none; display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:11px; color:#fff; font-weight:700; font-size:.95rem; box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), inset 0 -10px 16px rgba(0,0,0,.08); }
+    .u-name { font-weight:600; color:var(--ink); line-height:1.3; font-size:.92rem; }
+    .u-sub { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:4px; color:var(--muted); font-size:.77rem; }
+    .u-code { font-size:.6rem; font-weight:700; letter-spacing:.04em; padding:1px 5px; border-radius:4px; background:var(--field); color:#475569; }
+    .badge { display:inline-block; font-size:.64rem; font-weight:600; padding:2px 8px; border-radius:50px; background:var(--brand-tint); color:var(--brand-ink); }
+    .badge.green { background:var(--green-tint); color:var(--green); }
+    .u-rate { color:var(--amber); font-weight:600; }
+    .p-major { font-weight:600; color:var(--text); line-height:1.35; font-size:.9rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .p-line { display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; margin-top:7px; }
+    .p-levels { display:flex; gap:5px; }
+    .p-levels span { font-size:.66rem; font-weight:600; padding:2px 8px; border-radius:50px; background:var(--field); color:var(--muted); }
+    .p-match { font-size:.72rem; color:var(--muted); white-space:nowrap; }
+    .p-more { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border:1px solid var(--line); border-radius:50px; background:#fff; color:var(--brand-ink); font-size:.72rem; font-weight:600; cursor:pointer; white-space:nowrap; transition:border-color var(--m-in) var(--ease), background-color var(--m-in) var(--ease), transform var(--m-press) var(--ease); }
+    .p-more:hover { border-color:#BFD0FA; background:var(--brand-tint); }
+    .p-more:active { transform:scale(.97); }
+    .c-cell { text-align:right; }
+    .c-total { font-family:'Inter Tight','Inter',sans-serif; font-weight:600; font-size:1.06rem; letter-spacing:-.02em; color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .c-total small { font-family:'Inter',sans-serif; font-weight:500; font-size:.72rem; letter-spacing:0; color:var(--faint); }
+    .c-split { margin-top:4px; font-size:.73rem; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .c-nofee { font-weight:600; font-size:.84rem; color:var(--muted); white-space:nowrap; }
+    .go-cell { display:flex; align-items:center; justify-content:flex-end; gap:6px; }
+    .go { display:inline-flex; color:#C3CBD9; transition:transform var(--m-out) var(--ease), color var(--m-out) var(--ease); }
+    .go svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+    .r-row:hover .go, .r-row:focus-visible .go { color:var(--brand); transform:translateX(3px); transition-duration:var(--m-in); }
+
+    /* compare tick */
+    .cmp-pick { position:relative; display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 10px; border-radius:9px; font-size:.78rem; font-weight:600; color:var(--muted); cursor:pointer; white-space:nowrap; transition:background-color var(--m-in) var(--ease), color var(--m-in) var(--ease); }
+    .cmp-pick:hover { background:rgba(11,18,32,.045); color:var(--ink); }
+    .cmp-pick input { position:absolute; opacity:0; pointer-events:none; }
+    .tick { flex:none; position:relative; width:16px; height:16px; border-radius:5px; border:1.5px solid #C3CBD9; background:#fff; transition:background-color 140ms var(--ease), border-color 140ms var(--ease); }
+    .tick svg { position:absolute; inset:1px; width:11px; height:11px; fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; opacity:0; transform:scale(.7); transition:opacity 160ms var(--ease), transform 160ms var(--ease-enter); }
+    .cmp-pick input:checked + .tick { background:var(--brand); border-color:var(--brand); }
+    .cmp-pick input:checked + .tick svg { opacity:1; transform:none; }
+    .r-row.picked .cmp-pick input:checked + .tick { background:#1F9D55; border-color:#1F9D55; }
+    .cmp-pick input:focus-visible + .tick { outline:2px solid var(--brand); outline-offset:2px; }
+
+    /* loading skeleton (first search only) */
+    .sk-row { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1.2fr) 176px 132px; gap:20px; align-items:center; min-height:84px; padding:0 20px; border-bottom:1px solid var(--line-2); }
+    .sk { display:block; height:10px; border-radius:6px; background:linear-gradient(90deg,#EEF1F6 0%,#F6F8FB 40%,#EEF1F6 80%) 0 0 / 300% 100%; animation:shimmer 1.4s linear infinite; }
+    .sk-u { display:flex; align-items:center; gap:12px; }
+    .sk-av { flex:none; width:40px; height:40px; border-radius:11px; }
+    .sk-stack { flex:1; display:grid; gap:8px; }
+
+    /* pager */
+    .pager { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; padding:16px; border-top:1px solid var(--line-2); background:#FBFCFE; }
+    .pager button { min-width:36px; height:36px; padding:0 10px; border:1px solid transparent; border-radius:10px; background:none; color:var(--text); font-size:.84rem; font-weight:600; cursor:pointer; font-variant-numeric:tabular-nums; transition:background-color var(--m-in) var(--ease), border-color var(--m-in) var(--ease), transform var(--m-press) var(--ease); }
+    .pager button:hover:not(:disabled):not(.on) { background:#fff; border-color:var(--line); }
+    .pager button:active:not(:disabled):not(.on) { transform:scale(.95); }
+    .pager button.on { background:var(--ink); color:#fff; cursor:default; }
+    .pager button:disabled { opacity:.35; cursor:default; }
+    .pager .gap { color:var(--faint); padding:0 4px; }
+    .pager .info { width:100%; text-align:center; color:var(--faint); font-size:.74rem; margin-top:4px; font-variant-numeric:tabular-nums; }
+
+    /* empty / gate */
+    .card { max-width:560px; margin:24px auto; padding:32px; text-align:center; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-xl); box-shadow:var(--shadow-2); color:var(--text); line-height:1.6; }
+    .card a { font-weight:600; }
+    .empty { padding:56px 24px; text-align:center; color:var(--muted); font-size:.92rem; line-height:1.6; }
+    .empty b { display:block; margin-bottom:4px; color:var(--ink); font-size:1rem; }
+    .empty .btn { margin-top:16px; min-height:40px; }
+
+    /* compare tray */
+    #tray { position:fixed; left:0; right:0; margin-inline:auto; width:max-content; max-width:calc(100% - 24px); bottom:24px; z-index:70; display:flex; align-items:center; gap:14px; padding:8px 8px 8px 20px; background:var(--ink); color:#fff; border-radius:16px; box-shadow:0 18px 40px -8px rgba(11,18,32,.45); font-size:.88rem; font-weight:600; animation:tray-in 420ms var(--ease-enter); }
+    #tray .btn { min-height:40px; padding:0 18px; box-shadow:none; }
+    #tray .btn:disabled { background:#2A3446; color:#8A93A6; opacity:1; }
+    #tray button.link { border:none; background:none; color:#9CA3AF; font-size:.84rem; font-weight:500; cursor:pointer; padding:8px; transition:color var(--m-in) var(--ease); }
+    #tray button.link:hover { color:#fff; }
+
+    /* ---------- dialogs (motion.js plays their open and close) ---------- */
+    .dlg-overlay { position:fixed; inset:0; display:flex; justify-content:center; padding:40px 16px; overflow-y:auto; background:rgba(11,18,32,.42); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+    #overlay { z-index:80; align-items:flex-start; }
+    #cmp-overlay { z-index:90; align-items:flex-start; padding:32px 16px; }
+    #consult-overlay { z-index:95; align-items:center; padding:24px; }
+    #edit-overlay { z-index:96; align-items:center; padding:24px; }
+    .dlg { position:relative; width:100%; background:#fff; border-radius:var(--r-xl); box-shadow:var(--shadow-3), 0 0 0 1px rgba(11,18,32,.04); }
+    #detail { max-width:720px; padding:32px; }
+    #cmp-card { max-width:920px; padding:30px; }
+    #consult-card { max-width:520px; padding:30px; }
+    #edit-card { max-width:560px; max-height:calc(100vh - 48px); overflow-y:auto; padding:30px; }
+    .x { position:absolute; top:14px; right:14px; width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:50%; background:none; color:var(--muted); font-size:1.4rem; line-height:1; cursor:pointer; transition:background-color var(--m-in) var(--ease), color var(--m-in) var(--ease), transform var(--m-press) var(--ease); }
+    .x:hover { background:var(--field); color:var(--ink); }
+    .x:active { transform:scale(.92); }
+    #detail h2, #cmp-card h2 { font-family:'Inter Tight','Inter',sans-serif; font-size:1.55rem; font-weight:600; letter-spacing:-.025em; color:var(--ink); margin-bottom:4px; padding-right:40px; }
+    #consult-card h2, #edit-card h2 { font-family:'Inter Tight','Inter',sans-serif; font-size:1.3rem; font-weight:600; letter-spacing:-.02em; color:var(--ink); margin-bottom:6px; padding-right:40px; }
+    #detail h3 { font-size:.72rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); margin:26px 0 8px; }
+    #detail ul { padding-left:20px; font-size:.92rem; line-height:1.7; }
+    #detail p { line-height:1.6; font-size:.94rem; }
+    .meta { color:var(--muted); font-size:.88rem; margin-bottom:10px; }
+    .cmp-sub { color:var(--muted); font-size:.9rem; margin-bottom:18px; }
+    .review { border-top:1px solid var(--line); padding:12px 0; font-size:.9rem; }
     .stars { color:#F59E0B; letter-spacing:1px; }
     .review small { color:var(--muted); }
-    #review-form { margin-top:16px; display:grid; gap:10px; }
-    textarea, select { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font:inherit; font-size:.9rem; outline:none; }
-    @media (max-width: 640px) { nav { padding: 12px 16px; } .nav-links { display:none; } }
+    #review-form { margin-top:18px; display:grid; gap:10px; }
+    #review-form label { display:block; font-size:.72rem; font-weight:600; color:var(--muted); margin-bottom:6px; }
+    .verified { margin-left:8px; padding:1px 8px; border-radius:50px; background:#D3F1DF; color:var(--green); font-size:.66rem; font-weight:700; }
+    .review-lock { margin-top:16px; padding:14px 16px; border-radius:var(--r); background:var(--ground); color:var(--muted); font-size:.86rem; line-height:1.5; }
+    textarea, .dlg select { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:var(--r); background:#fff; font-size:.92rem; color:var(--text); outline:none; transition:border-color 140ms var(--ease), box-shadow 140ms var(--ease); }
+    textarea:focus, .dlg select:focus { border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-ring); }
+    .prog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:2px 0 10px; font-size:.84rem; font-weight:600; color:var(--muted); }
+    .prog-link { border:none; background:none; padding:0; color:var(--brand); font-size:.82rem; font-weight:600; cursor:pointer; }
+    .prog-link:hover { text-decoration:underline; text-underline-offset:3px; }
+    .prog-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
+    .prog-q { flex:1; min-width:160px; height:38px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:.86rem; outline:none; transition:border-color 140ms var(--ease), box-shadow 140ms var(--ease); }
+    .prog-q:focus { border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-ring); }
+    .prog-chip { height:32px; padding:0 13px; border:1px solid var(--line); border-radius:50px; background:#fff; font-size:.76rem; font-weight:600; color:var(--muted); cursor:pointer; transition:all var(--m-in) var(--ease); }
+    .prog-chip:hover { border-color:#C3CBD9; color:var(--ink); }
+    .prog-chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+    #detail ul.prog-list { list-style:none; padding-left:0; }
+    .prog-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid var(--line-2); }
+    .prog-list li:last-child { border-bottom:none; }
+    .prog-list li.focus { background:var(--brand-tint); border-radius:10px; padding-left:10px; padding-right:10px; }
+    .prog-actions { display:flex; gap:8px; flex:none; flex-wrap:wrap; justify-content:flex-end; max-width:240px; }
+    .prog-cost { display:block; margin-top:3px; color:var(--muted); font-size:.78rem; font-variant-numeric:tabular-nums; }
+    .prog-cost a { margin-left:8px; font-weight:600; text-decoration:none; }
+    .prog-btn { flex:none; height:32px; padding:0 14px; border:1px solid var(--line); border-radius:50px; background:#fff; color:var(--brand-ink); font-size:.78rem; font-weight:600; cursor:pointer; transition:border-color var(--m-in) var(--ease), background-color var(--m-in) var(--ease), transform var(--m-press) var(--ease); }
+    .prog-btn:hover { border-color:#BFD0FA; background:var(--brand-tint); }
+    .prog-btn:active { transform:scale(.97); }
+    .prog-btn.solid { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .prog-btn.solid:hover { background:#1E55D6; }
+    #edit-sub, #consult-topic { color:var(--brand-ink); font-size:.86rem; font-weight:600; margin-bottom:18px; }
+    .edit-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .edit-grid .wide { grid-column:1 / -1; }
+    .edit-grid label { display:block; font-size:.72rem; font-weight:600; color:var(--muted); margin-bottom:6px; }
+    .edit-grid input, .edit-grid select { width:100%; height:42px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:.9rem; outline:none; }
+    .edit-grid input:focus, .edit-grid select:focus { border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-ring); }
+    .edit-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:22px; }
+    .edit-del { border:none; background:none; color:var(--red); font-size:.86rem; font-weight:600; cursor:pointer; }
+    .edit-del:hover { text-decoration:underline; }
+    #edit-msg, #consult-err { margin-top:12px; font-size:.86rem; font-weight:600; color:var(--red); min-height:1.1em; }
+    #consult-text { min-height:110px; resize:vertical; }
+    .consult-check { display:flex; align-items:flex-start; gap:9px; margin:14px 0; font-size:.86rem; color:var(--muted); line-height:1.45; }
+    .consult-check input { width:auto; margin-top:3px; accent-color:var(--brand); }
+    .error { color:var(--red); }
+
+    /* ---------- keyframes ---------- */
+    @keyframes rise-in { from { opacity:0; transform:translateY(8px); } }
+    @keyframes pop-in { from { opacity:0; transform:translateY(-4px) scale(.98); } }
+    @keyframes tray-in { from { opacity:0; transform:translateY(16px); } }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @keyframes shimmer { to { background-position:-300% 0; } }
+
+    /* ---------- the header's entrance, once on load ---------- */
+    .w-mask { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.08em; margin-bottom:-.08em; }
+    .w-in { display:inline-block; }
+    html.ss-enter .hero [data-e], html.ss-enter .hero-stats, html.ss-enter #searchbar { opacity:0; }
+    html.ss-enter h1 { opacity:0; }
+    html.ss-enter h1.is-entering { opacity:1; }
+    html.ss-enter h1.is-entering .w-in { transform:translateY(105%); }
+    html.ss-go h1.is-entering .w-in { transform:none; transition:transform 700ms var(--ease-enter); transition-delay:calc(var(--w) * 45ms); }
+    html.ss-go .hero [data-e], html.ss-go .hero-stats.on, html.ss-go #searchbar.on { opacity:1; animation:fade-up 520ms var(--ease-enter) backwards; animation-delay:var(--d, 0ms); }
+    @keyframes fade-up { from { opacity:0; transform:translateY(12px); } }
+
+    /* ---------- smaller screens ---------- */
+    @media (max-width:1080px) {
+      .r-cols, .r-row, .sk-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 150px 120px; gap:16px; }
+      .hero-stats > div { padding:2px 16px; }
+    }
+    @media (max-width:900px) {
+      :root { --gut:20px; }
+      .hero { padding:40px 0 28px; }
+      .hero-grid { grid-template-columns:minmax(0,1fr); gap:24px; align-items:start; }
+      .layout { grid-template-columns:1fr; gap:20px; }
+      .side { position:static; max-height:none; overflow:visible; padding:16px; margin:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); }
+      .side-head { padding-bottom:0; }
+      .side.open .side-head { padding-bottom:14px; }
+      .side:not(.open) > :not(.side-head) { display:none; }
+      .side-toggle { display:inline-flex !important; }
+      .r-cols { display:none; }
+      .r-row { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:'u go' 'p p' 'c c'; gap:10px 12px; padding:16px; }
+      .r-row > :nth-child(1) { grid-area:u; } .r-row > :nth-child(2) { grid-area:p; } .r-row > :nth-child(3) { grid-area:c; text-align:left; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; } .r-row > :nth-child(4) { grid-area:go; }
+      .r-row .p-line { margin-top:5px; }
+      .sk-row { grid-template-columns:1fr; }
+      .sk-row > :not(:first-child) { display:none; }
+      .sort { margin-left:0; }
+      #tray { bottom:84px; }   /* above the Ask AI button */
+    }
+    @media (max-width:640px) {
+      .searchbar { flex-direction:column; padding:6px; }
+      .sb-country::before { left:12px; right:12px; top:0; bottom:auto; width:auto; height:1px; }
+      .searchbar .btn { margin-top:6px; }
+      kbd.sb-key { display:none; }
+      .hero-stats dd { font-size:1.4rem; }
+      .hero-stats > div { padding:2px 14px; }
+      body > nav { padding:0 14px; gap:10px; }
+      .nav-user { display:none; }
+      .nav-actions .btn-outline-sm { padding:7px 14px; }
+      .cmp-pick span.lbl-t { display:none; }
+      #detail, #cmp-card, #consult-card, #edit-card { padding:22px; }
+      .edit-grid { grid-template-columns:1fr; }
+      #tray { width:auto; left:12px; right:12px; margin:0; justify-content:space-between; }
+    }
+    @media (max-width:480px) { .nav-logo > span { display:none; } }
+    .side-toggle { display:none; align-items:center; gap:6px; height:32px; padding:0 12px; border:1px solid var(--line); border-radius:9px; background:#fff; font-size:.8rem; font-weight:600; color:var(--ink); cursor:pointer; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:1ms !important; animation-delay:0ms !important; transition-duration:1ms !important; transition-delay:0ms !important; }
+      .sk, .spin { animation:none !important; }
+    }
   </style>
+  <script>
+    /* Hides the header words for the length of the entrance only. Without script, under reduced motion
+       or if the script runs late, the header simply stands as written. */
+    (function () {
+      var d = document.documentElement;
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      d.classList.add('ss-enter');
+      setTimeout(function () { if (!d.classList.contains('ss-go')) d.classList.remove('ss-enter'); }, 900);
+    })();
+  </script>
+  <script src="motion.js"></script>
 </head>
-<body>
+<body data-ss-noreveal>
   <nav>
-    <a href="index.html" class="nav-logo"><span>Scholar<span>Seek</span></span></a>
-    <div class="nav-links">
-      <a href="universities.html" class="active">Universities</a>
-      <a href="opportunities.html">Opportunities</a>
-    </div>
+    <a href="index.html" class="nav-logo"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/><path d="M10 12L16 16M16 16L22 12M16 16V24" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="8" r="2.5" fill="#2563EB"/><circle cx="10" cy="12" r="2" fill="#2563EB"/><circle cx="22" cy="12" r="2" fill="#2563EB"/><circle cx="10" cy="20" r="2" fill="#2563EB"/><circle cx="22" cy="20" r="2" fill="#2563EB"/><circle cx="16" cy="24" r="2.5" fill="#2563EB"/></svg><span>Scholar<span>Seek</span></span></a>
     <div class="nav-actions" id="nav-actions">
       <a href="login.html" class="btn-outline-sm">Login</a>
       <a href="signup.html" class="btn-primary-sm">Sign Up</a>
     </div>
   </nav>
 
-  <main>
-    <h1>Find your university</h1>
-    <p class="sub">Search partner and non-partner universities by major, country, budget and your academic scores. Leave a field empty to skip it.</p>
+  <header class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow" data-e style="--d:0ms"><i aria-hidden="true"></i>University search</p>
+          <h1 id="hero-h">Where do you want to study?</h1>
+          <p class="sub" data-e style="--d:380ms">One search across every program on ScholarSeek. Your level, GPA and IELTS come from your profile.</p>
+        </div>
+        <dl class="hero-stats" id="hero-stats" hidden aria-label="On ScholarSeek">
+          <div><dd class="num-tab" data-count="programs">0</dd><dt>programs</dt></div>
+          <div><dd class="num-tab" data-count="universities">0</dd><dt>universities</dt></div>
+          <div><dd class="num-tab" data-count="countries">0</dd><dt>countries</dt></div>
+        </dl>
+      </div>
 
+      <div class="searchbar" id="searchbar" role="search" hidden>
+        <div class="sb-field sb-kw combo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <label for="f-keyword" class="sr-only">Major, university or keyword</label>
+          <input id="f-keyword" name="keyword" form="filters" placeholder="Major, university or keyword" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list-keyword" aria-keyshortcuts="/" />
+          <kbd class="sb-key" aria-hidden="true" title="Press / to search">/</kbd>
+          <ul class="suggest" id="list-keyword" role="listbox" hidden></ul>
+        </div>
+        <div class="sb-field sb-country combo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <label for="f-country" class="sr-only">Country</label>
+          <input id="f-country" name="country" form="filters" placeholder="Any country" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list-country" />
+          <ul class="suggest" id="list-country" role="listbox" hidden></ul>
+        </div>
+        <button class="btn" type="submit" form="filters" id="search-btn">Search programs <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
     <div class="card" id="gate" hidden>
       <p id="gate-msg"></p>
     </div>
 
-    <form class="card filters" id="filters" hidden>
-      <div><label for="f-major">Major</label><input id="f-major" name="major" placeholder="e.g. Computer Science" maxlength="100" /></div>
-      <div><label for="f-country">Country</label><input id="f-country" name="country" placeholder="e.g. Japan" maxlength="100" /></div>
-      <div><label for="f-budget">Max budget / year (USD)</label><input id="f-budget" name="budget" type="number" min="0" step="any" placeholder="tuition + living" /></div>
-      <div><label for="f-gpa">Your GPA (0–4)</label><input id="f-gpa" name="gpa" type="number" min="0" max="4" step="0.01" /></div>
-      <div><label for="f-ielts">Your IELTS (0–9)</label><input id="f-ielts" name="ielts" type="number" min="0" max="9" step="0.5" /></div>
-      <div><label for="f-keyword">Keyword</label><input id="f-keyword" name="keyword" placeholder="university or major name" maxlength="100" /></div>
-      <div><button class="btn" type="submit" id="search-btn">Search</button></div>
+    <div class="layout" id="search-ui" hidden>
+    <form class="side filters" id="filters" autocomplete="off" aria-label="Filters">
+      <div class="side-head"><h2>Filters</h2><span><button class="btn-link" type="button" id="clear-btn">Reset</button><button class="side-toggle" type="button" id="side-toggle" aria-expanded="false" aria-controls="filters">Show</button></span></div>
+      <div class="f-group combo">
+        <label class="lbl" for="f-major">Field of study</label>
+        <input id="f-major" name="major" placeholder="e.g. Computer Science" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list-major" />
+        <ul class="suggest" id="list-major" role="listbox" hidden></ul>
+      </div>
+      <fieldset class="f-group" id="f-level">
+        <legend>Level</legend>
+        <div class="seg" id="level-seg">
+          <span class="seg-ind" aria-hidden="true"></span>
+          <label><input type="radio" name="level" value="" checked />Any</label>
+          <label><input type="radio" name="level" value="Bachelor" />Bachelor's</label>
+          <label><input type="radio" name="level" value="Master" />Master's</label>
+          <label><input type="radio" name="level" value="Doctorate" />PhD</label>
+        </div>
+        <small class="level-note" id="level-note" hidden></small>
+      </fieldset>
+      <fieldset class="f-group">
+        <legend>Total cost per year</legend>
+        <div id="f-budget"></div>
+        <p class="hint" id="budget-hint"></p>
+      </fieldset>
+      <div class="f-group">
+        <span class="lbl">Your scores</span>
+        <div class="scores">
+          <div><label for="f-gpa">GPA (0–4)</label><input id="f-gpa" name="gpa" type="number" min="0" max="4" step="0.01" inputmode="decimal" /></div>
+          <div><label for="f-ielts">IELTS (0–9)</label><input id="f-ielts" name="ielts" type="number" min="0" max="9" step="0.5" inputmode="decimal" /></div>
+        </div>
+        <p class="side-note" id="scores-note">Programs whose minimums are above your scores are hidden.</p>
+      </div>
+      <fieldset class="f-group">
+        <legend>More</legend>
+        <label class="sw">Partner universities only<input type="checkbox" id="f-partner" /><span class="knob" aria-hidden="true"></span></label>
+        <label class="sw">Has a scholarship<input type="checkbox" id="f-schol" /><span class="knob" aria-hidden="true"></span></label>
+        <label class="sw">Fee is listed<input type="checkbox" id="f-fee" /><span class="knob" aria-hidden="true"></span></label>
+      </fieldset>
     </form>
-
-    <div id="status"></div>
-    <div class="table-wrap" id="results-wrap" hidden>
-      <table>
-        <thead><tr><th>University</th><th>Country</th><th>Major</th><th>Tuition</th><th>Total / yr</th><th></th><th>Rating</th></tr></thead>
-        <tbody id="results"></tbody>
-      </table>
+    <div class="res">
+    <div id="pick-banner" hidden>Compare mode: search and tick programs below. Selected programs stay at the top in green, in the order you picked them. Then press <b>See comparison</b>.</div>
+    <section id="schol" hidden aria-labelledby="schol-h">
+      <div class="schol-head">
+        <span class="schol-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></span>
+        <h2 id="schol-h">Scholarships for you</h2><span class="schol-count" id="schol-count"></span>
+        <span class="schol-sub" id="schol-sub">match your search</span>
+        <div class="schol-tools">
+          <button class="schol-arrow" type="button" id="schol-prev" aria-label="Previous scholarships">‹</button>
+          <button class="schol-arrow" type="button" id="schol-next" aria-label="More scholarships">›</button>
+          <button class="schol-toggle" type="button" id="schol-toggle">Hide</button>
+        </div>
+      </div>
+      <div class="schol-row" id="schol-row" data-ss-own></div>
+    </section>
+    <div class="res-head">
+      <div id="status" role="status"></div>
+      <div id="chips" style="display:contents" data-ss-own></div>
+      <label class="sort">Sort
+        <select id="sort"><option value="cost">Lowest total cost</option><option value="tuition">Lowest tuition</option><option value="rating">Highest rated</option><option value="name">Name A–Z</option></select>
+      </label>
+    </div>
+    <div class="results-wrap" id="results-wrap" hidden>
+      <div class="r-cols" aria-hidden="true"><span>University</span><span>Program</span><span>Cost per year</span><span></span></div>
+      <ol class="r-list" id="results" data-ss-own aria-label="Search results"></ol>
+      <nav class="pager" id="pager" aria-label="Result pages" hidden></nav>
+    </div>
+    </div>
     </div>
   </main>
 
-  <div id="overlay" hidden>
-    <div id="detail" role="dialog" aria-modal="true">
-      <button id="close" aria-label="Close">×</button>
+  <div id="cmp-overlay" class="dlg-overlay" hidden>
+    <div id="cmp-card" class="dlg" role="dialog" aria-modal="true" aria-label="Compare programs">
+      <button id="cmp-close" class="x" aria-label="Close">×</button>
+      <h2>Compare programs</h2>
+      <p class="cmp-sub">Your program is already selected. Choose another university and program to compare it with.</p>
+      <div id="cmp-mount"></div>
+    </div>
+  </div>
+
+  <div id="edit-overlay" class="dlg-overlay" hidden>
+    <div id="edit-card" class="dlg" role="dialog" aria-modal="true" aria-label="Edit program">
+      <button id="edit-close" class="x" aria-label="Close">×</button>
+      <h2>Edit program</h2>
+      <div id="edit-sub"></div>
+      <div class="edit-grid">
+        <div class="wide"><label for="e-major">Major</label><input id="e-major" maxlength="120" /></div>
+        <div><label for="e-level">Degree level</label><select id="e-level"></select></div>
+        <div><label for="e-tuition">Tuition / year (USD)</label><input id="e-tuition" type="number" min="0" step="any" /></div>
+        <div><label for="e-gpa">Min GPA (0–4, optional)</label><input id="e-gpa" type="number" min="0" max="4" step="0.01" /></div>
+        <div><label for="e-ielts">Min IELTS (0–9, optional)</label><input id="e-ielts" type="number" min="0" max="9" step="0.5" /></div>
+      </div>
+      <div class="edit-actions"><button class="btn" id="e-save" type="button">Save changes</button><button class="edit-del" id="e-del" type="button">Delete program</button></div>
+      <div id="edit-msg"></div>
+    </div>
+  </div>
+
+  <div id="consult-overlay" class="dlg-overlay" hidden>
+    <div id="consult-card" class="dlg" role="dialog" aria-modal="true" aria-label="Consult a consultant">
+      <button id="consult-close" class="x" aria-label="Close">×</button>
+      <h2>Talk to a consultant</h2>
+      <div id="consult-topic"></div>
+      <textarea id="consult-text" maxlength="1000" placeholder="What would you like to ask? For example: admission requirements, scholarships, or how to apply."></textarea>
+      <label class="consult-check"><input type="checkbox" id="consult-share" /> Share my preferences (nationality, level, destination) with consultants so they can give better advice.</label>
+      <button class="btn" id="consult-go" type="button">Start chat</button>
+      <div id="consult-err"></div>
+    </div>
+  </div>
+
+  <div id="tray" hidden><span id="tray-text"></span><span><button class="btn" id="tray-go" type="button">See comparison</button><button class="link" id="tray-clear" type="button">Clear</button></span></div>
+
+  <div id="overlay" class="dlg-overlay" hidden>
+    <div id="detail" class="dlg" role="dialog" aria-modal="true">
+      <button id="close" class="x" aria-label="Close">×</button>
       <div id="detail-body"></div>
     </div>
   </div>
 
+  <script src="compare.js"></script>
+  <script src="menu.js"></script>
+  <script src="programdetails.js"></script>
+  <script src="assistant.js"></script>
   <script>
     const $ = (s) => document.querySelector(s);
+    const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let viewerRole = '';
+    let lastSearch = { major: '', level: '' };      // what the student searched for (decides which programs the popup shows)
+    let lastDetailCtx = {};
     // Build DOM safely: all database text goes through textContent, never innerHTML.
     function el(tag, props, ...kids) {
       const e = document.createElement(tag);
@@ -121,7 +624,15 @@
       kids.flat().forEach((k) => e.append(k));
       return e;
     }
-    const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    // Static, hard-coded icons only (never data from the server).
+    function svgIcon(paths, cls) {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+      if (cls) s.setAttribute('class', cls);
+      paths.forEach((d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); });
+      return s;
+    }
+    const money = (n) => (n == null || Number.isNaN(n) ? 'Not listed' : '$' + Math.round(n).toLocaleString('en-US'));   // null = fee not listed
     const form = (obj) => new URLSearchParams(obj);
 
     async function api(path, opts) {
@@ -131,12 +642,78 @@
       return { status: res.status, data };
     }
 
+    // ----- the header's entrance: the h1 rises word by word, then the line under it, the numbers and the search bar -----
+    const enterStart = performance.now();
+    function heroEnter() {
+      const root = document.documentElement;
+      if (!root.classList.contains('ss-enter')) return;
+      const h1 = $('#hero-h'), text = h1.textContent;
+      h1.setAttribute('aria-label', text);
+      h1.textContent = '';
+      text.split(' ').forEach((w, i, all) => {
+        const mask = el('span', { className: 'w-mask' }, el('span', { className: 'w-in', textContent: w }));
+        mask.setAttribute('aria-hidden', 'true');
+        mask.querySelector('.w-in').style.setProperty('--w', i);
+        h1.append(mask, i < all.length - 1 ? ' ' : '');
+      });
+      h1.classList.add('is-entering');
+      void h1.offsetWidth;
+      requestAnimationFrame(() => root.classList.add('ss-go'));
+      setTimeout(() => {                                   // give the h1 its own text back once it stands
+        h1.classList.remove('is-entering');
+        h1.textContent = text; h1.removeAttribute('aria-label');
+      }, 1100);
+      setTimeout(() => root.classList.remove('ss-enter'), 1600);
+    }
+    // Shows a header part that appears later (the numbers, the search bar) in step with the entrance, or quietly afterwards.
+    function heroShow(node, slot) {
+      node.hidden = false;
+      const late = performance.now() - enterStart;
+      node.style.setProperty('--d', Math.max(0, slot - late) + 'ms');
+      node.classList.add('on');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', heroEnter); else heroEnter();
+
+    // ----- the catalogue numbers in the header: counted up once on load -----
+    async function loadStats() {
+      const { data } = await api('/api/catalog-stats').catch(() => ({ data: {} }));
+      if (!data.ok || !data.programs) return;
+      const box = $('#hero-stats');
+      box.querySelectorAll('[data-count]').forEach((dd) => {
+        const n = Number(data[dd.dataset.count]) || 0;
+        dd.textContent = n.toLocaleString('en-US');
+        dd.style.minWidth = (dd.textContent.length * 0.62) + 'em';        // the width never jumps while counting
+      });
+      heroShow(box, 460);
+      if (REDUCE) return;
+      const t0 = performance.now() + 120, dur = 1000;
+      const ease = (t) => 1 - Math.pow(1 - t, 4);
+      const dds = [...box.querySelectorAll('[data-count]')].map((dd) => ({ dd, n: Number(data[dd.dataset.count]) || 0 }));
+      (function frame(now) {
+        const t = Math.min(1, Math.max(0, (now - t0) / dur));
+        dds.forEach(({ dd, n }) => { dd.textContent = Math.round(n * ease(t)).toLocaleString('en-US'); });
+        if (t < 1) requestAnimationFrame(frame);
+      })(performance.now());
+    }
+    loadStats();
+
+    // "/" jumps to the search field, as on most search products
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const kw = $('#f-keyword');
+      if (!kw || $('#searchbar').hidden) return;
+      e.preventDefault(); kw.focus(); kw.select();
+    });
+
     // ----- navbar + access gate -----
     async function init() {
       let me;
       try { me = (await api('/api/me')).data; }
       catch (e) { return gate('Cannot reach the server. Start scholarseek_web and open http://localhost:8080/universities.html'); }
 
+      viewerRole = me.loggedIn ? me.user.role : '';
       if (me.loggedIn) {
         const box = $('#nav-actions');
         box.textContent = '';
@@ -148,56 +725,704 @@
         $('#gate-msg').append('Please ', el('a', { href: 'login.html', textContent: 'log in' }), ' or ',
           el('a', { href: 'signup.html', textContent: 'create an account' }), ' to search universities.');
         $('#gate').hidden = false;
-      } else if (me.user.role !== 'student') {
+      } else if (!['student', 'admin', 'consultant'].includes(me.user.role)) {
         gate('Searching universities is available to student accounts.');
       } else {
-        $('#filters').hidden = false;
+        $('#search-ui').hidden = false;
+        heroShow($('#searchbar'), 520);
+        showSkeleton();
+        setupFilters();
+        if (pickMode) {
+          $('#pick-banner').hidden = false;
+          if (picked.size) renderResults([], 0, '');
+          updateTray();
+        }
+        openFromLink();
       }
     }
     function gate(msg) { $('#gate-msg').textContent = msg; $('#gate').hidden = false; }
 
-    // ----- search -----
-    $('#filters').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const params = new URLSearchParams();
-      new FormData(e.target).forEach((v, k) => { if (String(v).trim()) params.set(k, String(v).trim()); });
-      const btn = $('#search-btn');
-      btn.disabled = true;
-      $('#status').className = ''; $('#status').textContent = 'Searching…';
-      const { status, data } = await api('/api/search?' + params).catch(() => ({ status: 0, data: {} }));
-      btn.disabled = false;
-      if (!data.ok) { showStatus(data.error || 'Search failed. Is the server running?', true); $('#results-wrap').hidden = true; return; }
-      renderResults(data.results);
-    });
+    // ----- suggestions (typeahead) -----
+    const val = (sel) => $(sel).value.trim();
 
-    function showStatus(msg, isError) { const s = $('#status'); s.textContent = msg; s.className = isError ? 'error' : ''; }
+    function matchIndex(text, q) {                  // where does the typed text match? (start of a word)
+      if (!q) return -1;
+      const t = text.toLowerCase(), k = q.toLowerCase();
+      if (t.startsWith(k)) return 0;
+      const i = t.indexOf(' ' + k);
+      return i < 0 ? -1 : i + 1;
+    }
 
-    function renderResults(rows) {
-      const body = $('#results');
-      body.textContent = '';
-      $('#results-wrap').hidden = rows.length === 0;
-      if (!rows.length) { showStatus('Sorry, no university matches those criteria. Try a higher budget or fewer filters.'); return; }
-      showStatus(rows.length + ' result' + (rows.length === 1 ? '' : 's') + ' — click a row for details.');
-      rows.forEach((r) => {
-        const badges = el('td', {});
-        if (r.partner) badges.append(el('span', { className: 'badge', textContent: 'Partner' }));
-        if (r.scholarship) badges.append(el('span', { className: 'badge', textContent: 'Scholarship' }));
-        const tr = el('tr', { tabIndex: 0 },
-          el('td', { className: 'uni-name', textContent: r.name }),
-          el('td', { textContent: r.country }),
-          el('td', { textContent: r.major }),
-          el('td', { textContent: money(r.tuition) }),
-          el('td', { textContent: money(r.total) }),
-          badges,
-          el('td', { textContent: r.rating > 0 ? r.rating.toFixed(1) + ' ★' : '–' }));
-        tr.onclick = () => openDetail(r.id);
-        tr.onkeydown = (e) => { if (e.key === 'Enter') openDetail(r.id); };
-        body.append(tr);
+    function combo(inputSel, listSel, field, extra, onPick) {
+      const input = $(inputSel), list = $(listSel);
+      list.setAttribute('data-ss-own', '');          // the list has its own short drop-in
+      let items = [], active = -1, seq = 0, timer;
+
+      const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; };
+      const mark = () => [...list.children].forEach((li, i) => li.classList.toggle('active', i === active));
+      function pick(v) { input.value = v; close(); onPick(); }
+
+      function render(q) {
+        list.textContent = '';
+        items.forEach((v) => {
+          const li = el('li', { role: 'option' });
+          const i = matchIndex(v, q);
+          if (i < 0) li.textContent = v;
+          else li.append(v.slice(0, i), el('strong', { textContent: v.slice(i, i + q.length) }), v.slice(i + q.length));
+          li.onmousedown = (e) => { e.preventDefault(); pick(v); };   // before the input loses focus
+          list.append(li);
+        });
+        if (!items.length) list.append(el('li', { className: 'empty', textContent: 'No matches in our data' }));
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+      }
+
+      async function load() {
+        const my = ++seq, q = input.value.trim();
+        const params = new URLSearchParams({ field, q });
+        Object.entries(extra()).forEach(([k, v]) => { if (v) params.set(k, v); });
+        const { data } = await api('/api/suggest?' + params).catch(() => ({ data: {} }));
+        if (my !== seq || document.activeElement !== input) return;     // a newer keystroke already replaced this answer, or the field was left
+        items = data.ok ? data.suggestions : [];
+        active = -1;
+        render(q);
+      }
+
+      input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 150); });
+      input.addEventListener('focus', load);
+      input.addEventListener('blur', close);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { close(); return; }
+        if (list.hidden || !items.length) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % items.length; mark(); list.children[active].scrollIntoView({ block: 'nearest' }); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + items.length) % items.length; mark(); list.children[active].scrollIntoView({ block: 'nearest' }); }
+        else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(items[active]); }
       });
     }
 
+    // ----- budget ranges (quartiles of the matching programs) -----
+    let budgetSeq = 0, budgetTimer;
+    function scheduleBudget(delay = 300) { clearTimeout(budgetTimer); budgetTimer = setTimeout(refreshBudget, delay); }
+
+    const levelVal = () => (document.querySelector('input[name="level"]:checked') || {}).value || '';
+    function setLevel(v) { document.querySelectorAll('input[name="level"]').forEach((r) => { r.checked = r.value === v; }); syncLevelSeg(); }
+    function syncLevelSeg() {                       // the white pill slides under the chosen level (it takes the new width at once)
+      const on = document.querySelector('input[name="level"]:checked') || document.querySelector('input[name="level"]');
+      const lab = on.closest('label'), seg = $('#level-seg'), ind = seg.querySelector('.seg-ind');
+      if (!lab.offsetWidth) return;                 // filters folded away on a phone: synced again when shown
+      ind.style.width = lab.offsetWidth + 'px';
+      seg.style.setProperty('--seg-x', lab.offsetLeft + 'px');
+    }
+    window.addEventListener('resize', () => syncLevelSeg());
+    const budgetVal = () => (document.querySelector('input[name="budget"]:checked') || {}).value || '';
+    let budgetLabels = {};
+    async function refreshBudget() {
+      const my = ++budgetSeq, box = $('#f-budget'), previous = budgetVal();
+      const params = new URLSearchParams();
+      [['major', '#f-major'], ['country', '#f-country'], ['keyword', '#f-keyword']].forEach(([k, id]) => { if (val(id)) params.set(k, val(id)); });
+      if (levelVal()) params.set('level', levelVal());
+      const { data } = await api('/api/budget-ranges?' + params).catch(() => ({ data: {} }));
+      if (my !== budgetSeq || !data.ok) return;
+      box.textContent = '';
+      budgetLabels = {};
+      const opts = [{ value: '', label: 'Any budget' }].concat(data.options.map((o) => ({ value: o.min + '|' + o.max, label: o.label })));
+      const keep = opts.some((o) => o.value === previous) ? previous : '';
+      opts.forEach((o) => {
+        budgetLabels[o.value] = o.label.split(' · ')[0];
+        const r = el('input', { type: 'radio', name: 'budget', value: o.value, checked: o.value === keep });
+        r.addEventListener('change', () => searchNow());
+        const [range, count] = o.label.split(' · ');
+        box.append(el('label', { className: 'opt' }, r, el('span', { className: 'dot' }),
+          el('span', { className: 'opt-text' }, el('span', { textContent: range }), count ? el('small', { textContent: count.replace(/ results?$/, '') }) : '')));
+      });
+      $('#budget-hint').textContent = data.count
+        ? 'Tuition plus living cost. Each range holds about a quarter of the ' + data.count.toLocaleString('en-US') + ' matching programs.'
+        : 'No programs match these filters yet.';
+      if (previous && !keep) searchNow();                 // the chosen range no longer exists: search again without it
+    }
+
+    // The Level filter starts at the student's "Applying for" level (but never when opening one university from a link)
+    let profileLevel = '';
+    function updateLevelNote() {
+      syncLevelSeg();
+      const on = profileLevel && levelVal() === profileLevel;
+      $('#level-note').hidden = !on;
+      if (on) $('#level-note').textContent = 'Set to your level (' + (LEVEL_SHORT[profileLevel] || profileLevel) + '). Choose Any to see every level.';
+    }
+    async function applyProfileLevel() {
+      if (new URLSearchParams(location.search).get('university')) return;
+      const data = (await api('/api/profile').catch(() => ({ data: {} }))).data;
+      const p = data.profile;
+      if (p && !p.skipped && ['Bachelor', 'Master', 'Doctorate'].includes(p.target_level)) {
+        profileLevel = p.target_level;
+        setLevel(profileLevel);
+        updateLevelNote();
+      }
+      const filled = [];
+      if (data.gpa != null && !val('#f-gpa')) { $('#f-gpa').value = data.gpa; filled.push('GPA'); }
+      if (p && p.has_ielts && p.ielts_score != null && !val('#f-ielts')) { $('#f-ielts').value = p.ielts_score; filled.push('IELTS'); }
+      if (filled.length) $('#scores-note').textContent = filled.join(' and ') + ' filled from your profile. Programs whose minimums are above your scores are hidden.';
+      scheduleBudget(0);
+    }
+
+    let filtersReady = false;
+    function setupFilters() {
+      if (filtersReady) return;
+      filtersReady = true;
+      syncLevelSeg();
+      const picked2 = () => { scheduleBudget(0); searchNow(); };
+      combo('#f-major', '#list-major', 'major', () => ({ country: val('#f-country') }), picked2);
+      combo('#f-country', '#list-country', 'country', () => ({}), picked2);
+      combo('#f-keyword', '#list-keyword', 'keyword', () => ({ country: val('#f-country') }), picked2);
+      ['#f-major', '#f-country', '#f-keyword'].forEach((id) => $(id).addEventListener('input', () => scheduleBudget()));
+      document.querySelectorAll('input[name="level"]').forEach((r) => r.addEventListener('change', () => { updateLevelNote(); scheduleBudget(0); searchNow(); }));
+      ['#f-gpa', '#f-ielts'].forEach((id) => $(id).addEventListener('change', () => searchNow()));
+      ['#f-partner', '#f-schol', '#f-fee', '#sort'].forEach((id) => $(id).addEventListener('change', () => { if (lastRender) { page = 1; renderResults(lastRender.rows, lastRender.total, lastRender.title); } }));
+      $('#side-toggle').onclick = () => { const on = $('#filters').classList.toggle('open'); syncLevelSeg(); $('#side-toggle').textContent = on ? 'Hide' : 'Show'; $('#side-toggle').setAttribute('aria-expanded', String(on)); };
+      $('#clear-btn').onclick = () => {
+        $('#filters').reset();                      // also clears the search bar (its fields belong to this form)
+        setLevel('');
+        updateLevelNote();
+        refreshBudget();
+        searchNow();
+      };
+      refreshBudget();
+      const first = applyProfileLevel();
+      if (!new URLSearchParams(location.search).get('university')) first.then(() => searchNow());   // show results right away
+    }
+
+    // ----- search -----
+    function formParams() {
+      const params = new URLSearchParams();
+      new FormData($('#filters')).forEach((v, k) => {
+        v = String(v).trim();
+        if (!v) return;
+        if (k === 'budget') { const [lo, hi] = v.split('|'); params.set('bmin', lo); params.set('bmax', hi); }
+        else params.set(k, v);
+      });
+      return params;
+    }
+    let searchTimer;
+    function searchNow() {                          // filters apply as soon as they change
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => runSearch(formParams()), 60);
+    }
+    $('#filters').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('.suggest').forEach((l) => { l.hidden = true; });
+      clearTimeout(searchTimer);
+      runSearch(formParams());
+    });
+
+    // Skeleton rows hold the place of the results until the first answer arrives.
+    function showSkeleton() {
+      const body = $('#results');
+      if (body.children.length) return;
+      body.textContent = '';
+      for (let i = 0; i < 6; i++) {
+        const w = [62, 48, 70, 55, 66, 44][i];
+        body.append(el('li', { className: 'sk-row' },
+          el('div', { className: 'sk-u' }, el('span', { className: 'sk sk-av' }), el('span', { className: 'sk-stack' }, el('span', { className: 'sk', style: 'width:' + w + '%' }), el('span', { className: 'sk', style: 'width:38%' }))),
+          el('div', { className: 'sk-stack' }, el('span', { className: 'sk', style: 'width:' + (w + 10) + '%' }), el('span', { className: 'sk', style: 'width:30%' })),
+          el('div', { className: 'sk-stack', style: 'justify-items:end' }, el('span', { className: 'sk', style: 'width:60%;height:12px' }), el('span', { className: 'sk', style: 'width:80%' })),
+          el('div', {})));
+      }
+      $('#results-wrap').hidden = false;
+      $('#pager').hidden = true;
+    }
+    function setBusy(on) {
+      $('#results-wrap').classList.toggle('busy', on);
+      $('#results').setAttribute('aria-busy', String(on));
+      if (on) {
+        const s = $('#status');
+        s.className = ''; s.textContent = '';
+        s.append(el('span', { className: 'spin', ariaHidden: 'true' }), 'Searching…');
+      }
+    }
+
+    // Runs a search; `title` is set when we come from a partner card and show one university only.
+    let searchSeq = 0;
+    async function runSearch(params, title) {
+      const my = ++searchSeq;
+      lastSearch = { major: params.get('major') || '', level: params.get('level') || '' };
+      const btn = $('#search-btn');
+      btn.disabled = true;
+      setBusy(true);
+      const scholQuery = title || pickMode ? null : api('/api/scholarships/search?' + params).catch(() => ({ data: {} }));
+      const { status, data } = await api('/api/search?' + params).catch(() => ({ status: 0, data: {} }));
+      const schol = scholQuery ? ((await scholQuery).data.items || []) : [];
+      if (my !== searchSeq) return;                  // a newer search already started
+      btn.disabled = false;
+      setBusy(false);
+      renderScholarships(schol);
+      if (!data.ok) { showStatus(data.error || 'Search failed. Is the server running?', true); $('#results-wrap').hidden = true; return; }
+      renderResults(data.results, data.total, title, data.universities);
+    }
+
+    // Scholarships (e.g. Eiffel, MEXT) live in their own table, so they are listed above the university programs
+    // as one row of small cards. A card shows only the essentials; the popup has the full details and the website.
+    const CODES = { 'Australia': 'AU', 'United Kingdom': 'UK', 'United States': 'US', 'Germany': 'DE', 'Turkey': 'TR', 'Hungary': 'HU',
+      'South Korea': 'KR', 'China': 'CN', 'Japan': 'JP', 'France': 'FR', 'Switzerland': 'CH', 'Sweden': 'SE', 'Netherlands': 'NL',
+      'New Zealand': 'NZ', 'Canada': 'CA', 'Indonesia': 'ID', 'Singapore': 'SG', 'Malaysia': 'MY', 'Italy': 'IT', 'Spain': 'ES', 'Taiwan': 'TW' };
+    // Avatar colours: calm, distinct tones (no neon), so a long list stays easy on the eye.
+    const SHADES = ['#2563EB', '#0E7490', '#0F766E', '#15803D', '#B45309', '#C2410C', '#BE123C', '#475569', '#1E40AF', '#A16207'];
+    const LEVEL_SHORT = { Bachelor: "Bachelor's", Master: "Master's", Doctorate: 'PhD' };
+    let scholCount = 0, scholHidden = true;          // the banner starts folded: 'View all' opens the cards
+    try { const v = sessionStorage.getItem('ss_schol_hidden'); if (v !== null) scholHidden = v === '1'; } catch (e) { /* storage blocked */ }
+
+    function flagFor(dest) {
+      const multi = !dest || /^(multiple|any)$/i.test(dest);
+      const box = el('span', { className: 'schol-flag' });
+      if (multi) {
+        box.style.background = '#64748B';
+        const svg = svgIcon(['M3 12h18', 'M12 3a14 14 0 0 1 0 18', 'M12 3a14 14 0 0 0 0 18']);
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '9');
+        svg.prepend(c);
+        box.append(svg);
+      } else {
+        let h = 0; for (const ch of dest) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        box.style.background = SHADES[h % SHADES.length];
+        box.textContent = CODES[dest] || dest.slice(0, 2).toUpperCase();
+      }
+      return { box, label: multi ? 'Several countries' : dest };
+    }
+    function updateArrows() {
+      const row = $('#schol-row');
+      const max = row.scrollWidth - row.clientWidth - 2;
+      $('#schol-prev').disabled = row.scrollLeft <= 2;
+      $('#schol-next').disabled = row.scrollLeft >= max;
+      $('#schol-prev').hidden = $('#schol-next').hidden = max <= 0 || scholHidden;
+      row.classList.toggle('more-right', row.scrollLeft < max);
+    }
+    function applyCollapse() {
+      $('#schol-row').hidden = scholHidden;
+      $('#schol-toggle').textContent = scholHidden ? 'View all' : 'Hide';
+      $('#schol-toggle').setAttribute('aria-expanded', String(!scholHidden));
+      updateArrows();
+    }
+    $('#schol-toggle').onclick = () => {
+      scholHidden = !scholHidden;
+      try { sessionStorage.setItem('ss_schol_hidden', scholHidden ? '1' : '0'); } catch (e) { /* storage blocked */ }
+      applyCollapse();
+    };
+    const step = (dir) => { const row = $('#schol-row'); row.scrollBy({ left: dir * (row.clientWidth - 60) }); };
+    $('#schol-prev').onclick = () => step(-1);
+    $('#schol-next').onclick = () => step(1);
+    $('#schol-row').addEventListener('scroll', updateArrows, { passive: true });
+    window.addEventListener('resize', updateArrows);
+
+    function renderScholarships(items) {
+      scholCount = items.length;
+      const row = $('#schol-row');
+      row.textContent = '';
+      row.scrollLeft = 0;
+      $('#schol').hidden = !items.length;
+      if (!items.length) return;
+      $('#schol-count').textContent = items.length;
+      items.forEach((o, i) => {
+        const f = flagFor(o.destination);
+        const levels = (o.levels || []).map((l) => LEVEL_SHORT[l] || l);
+        const card = el('button', { type: 'button', className: 'schol-card', title: o.name + ' — click for details' },
+          el('span', { className: 'schol-top' }, f.box, el('span', { className: 'schol-dest', textContent: f.label })),
+          el('span', { className: 'schol-name', textContent: o.name }),
+          el('span', { className: 'schol-tags' },
+            levels.length ? el('span', { textContent: levels.length > 2 ? 'All levels' : levels.join(' · ') }) : '',
+            el('span', { className: o.funded === false ? '' : 'fund', textContent: o.funded === false ? 'Self-funded' : 'Funded' })));
+        card.style.setProperty('--i', Math.min(i, 6));
+        card.onclick = () => (window.openProgramDetails ? window.openProgramDetails(o, card)
+          : (/^https?:\/\//i.test(o.website) && window.open(o.website, '_blank', 'noopener')));
+        row.append(card);
+      });
+      applyCollapse();
+      requestAnimationFrame(updateArrows);
+    }
+
+    // Link from the dashboard: universities.html?university=ID&name=NAME -> all programs of that university
+    function openFromLink() {
+      const q = new URLSearchParams(location.search);
+      const id = parseInt(q.get('university'), 10), name = (q.get('name') || '').trim();
+      if (!id || !name) return;
+      $('#f-keyword').value = name;
+      scheduleBudget(0);
+      runSearch(new URLSearchParams({ keyword: name, university_id: id }), name);
+      if (q.get('review') === '1') openDetail(id, { major: '', level: '', review: true });   // "Write a review" from My applications: open the form itself
+    }
+
+    function showStatus(msg, isError) { const s = $('#status'); s.textContent = msg; s.className = isError ? 'error' : ''; }
+
+    // Filters the server does not know (partner, scholarship, fee listed) and the sort order are applied here.
+    function viewOf(rows) {
+      let out = rows;
+      if ($('#f-partner').checked) out = out.filter((r) => r.partner);
+      if ($('#f-schol').checked) out = out.filter((r) => r.scholarship);
+      if ($('#f-fee').checked) out = out.filter((r) => r.tuition != null);
+      const by = $('#sort').value, last = (v) => (v == null ? Infinity : v);
+      if (by === 'tuition') out = [...out].sort((a, b) => last(a.tuition) - last(b.tuition));
+      else if (by === 'rating') out = [...out].sort((a, b) => b.rating - a.rating);
+      else if (by === 'name') out = [...out].sort((a, b) => a.name.localeCompare(b.name));
+      return out;
+    }
+    let chipSig = '';
+    function drawChips() {
+      const box = $('#chips');
+      const list = [];
+      const chip = (label, clear) => list.push({ label, clear });
+      if (val('#f-keyword')) chip('"' + val('#f-keyword') + '"', () => { $('#f-keyword').value = ''; });
+      if (val('#f-country')) chip(val('#f-country'), () => { $('#f-country').value = ''; });
+      if (val('#f-major')) chip(val('#f-major'), () => { $('#f-major').value = ''; });
+      if (levelVal()) chip(LEVEL_SHORT[levelVal()] || levelVal(), () => setLevel(''));
+      if (budgetVal()) chip(budgetLabels[budgetVal()] || 'Budget', () => { const r = document.querySelector('input[name="budget"][value=""]'); if (r) r.checked = true; });
+      if (val('#f-gpa')) chip('GPA ' + val('#f-gpa'), () => { $('#f-gpa').value = ''; });
+      if (val('#f-ielts')) chip('IELTS ' + val('#f-ielts'), () => { $('#f-ielts').value = ''; });
+      [['#f-partner', 'Partner only'], ['#f-schol', 'Has a scholarship'], ['#f-fee', 'Fee listed']].forEach(([id, label]) => {
+        if ($(id).checked) chip(label, () => { $(id).checked = false; });
+      });
+      const sig = list.map((c) => c.label).join('\n');
+      const old = new Set(chipSig.split('\n'));
+      chipSig = sig;
+      box.textContent = '';
+      list.forEach(({ label, clear }) => {
+        const x = el('button', { type: 'button', textContent: '×', ariaLabel: 'Remove filter: ' + label });
+        x.onclick = () => { clear(); updateLevelNote(); scheduleBudget(0); searchNow(); };
+        const c = el('span', { className: 'chip' }, label, x);
+        if (old.has(label)) c.style.animation = 'none';           // only a new filter pops in
+        box.append(c);
+      });
+    }
+
+    function renderResults(serverRows, total, title, unis) {
+      const body = $('#results');
+      const fresh = !lastRender || lastRender.rows !== serverRows;     // a new search starts at page 1, a re-draw keeps the page
+      if (unis === undefined && lastRender) unis = lastRender.unis;
+      lastRender = { rows: serverRows, total, title, unis };
+      drawChips();
+      const rows = viewOf(serverRows);
+      const narrowed = rows.length !== serverRows.length;
+      // programs ticked for comparison stay on top (in the order they were picked), in green
+      const pinned = [...picked.values()];
+      const rest = rows.filter((r) => !picked.has(r.id + '|' + r.major));
+      if (!rows.length && !pinned.length) {
+        body.textContent = ''; lastSig = '';
+        $('#pager').hidden = true;
+        $('#results-wrap').hidden = false;
+        const reset = el('button', { type: 'button', className: 'btn', textContent: 'Reset filters' });
+        reset.onclick = () => $('#clear-btn').click();
+        body.append(el('li', { className: 'empty' },
+          el('b', { textContent: scholCount ? 'No university programs match yet' : 'No universities match these filters' }),
+          scholCount ? 'The scholarships above do match. Try fewer filters to see universities too.' : 'Try a higher budget, another country or fewer filters.',
+          el('br'), reset));
+        showStatus(scholCount ? 'Only scholarships match these filters.' : 'No matches.');
+        return;
+      }
+      $('#results-wrap').hidden = false;
+      if (!rows.length) showStatus('No new results for these filters - your selected programs are shown in green.');
+      else if (title) showStatus(rows.length + ' program' + (rows.length === 1 ? '' : 's') + ' at ' + title + '. Click a row for details.');
+      else {
+        const s = $('#status');
+        s.className = 'status-line'; s.textContent = '';
+        const u = narrowed ? rows.length : (unis || rows.length);
+        s.append(el('b', { textContent: u.toLocaleString('en-US') + ' universit' + (u === 1 ? 'y' : 'ies') }),
+          narrowed ? ' match your filters' : ' · ' + total.toLocaleString('en-US') + ' program' + (total === 1 ? '' : 's'),
+          !narrowed && u > rows.length ? ' · showing the ' + rows.length + ' cheapest' : '');
+      }
+      if (fresh) page = 1;
+      drawRows(rest, pinned);
+    }
+
+    // Rows are shown in numbered pages of PAGE (programs ticked for comparison always stay on top, in green).
+    const PAGE = 20;
+    let page = 1, drawList = [], drawPinned = [], lastSig = '';
+    const avatarColor = (name) => { let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return SHADES[h % SHADES.length]; };
+    const initialOf = (name) => {
+      const skip = ['the', 'university', 'universiti', 'universitas', 'of', 'college', 'institute', 'de', 'la'];
+      const w = name.split(/\s+/).find((x) => !skip.includes(x.toLowerCase())) || name;
+      return w.charAt(0).toUpperCase();
+    };
+    function rowFor(r, i) {
+      const dash = (v) => (v == null || isNaN(v) ? '–' : money(v));
+      const isPicked = picked.has(r.id + '|' + r.major);
+      const av = el('span', { className: 'u-av', textContent: initialOf(r.name), ariaHidden: 'true' });
+      av.style.background = avatarColor(r.name);
+      const sub = el('div', { className: 'u-sub' },
+        el('span', { className: 'u-code', textContent: r.code || CODES[r.country] || (r.country || '').slice(0, 2).toUpperCase() }), r.country);
+      if (r.partner) sub.append(el('span', { className: 'badge', textContent: 'Partner' }));
+      if (r.scholarship) sub.append(el('span', { className: 'badge green', textContent: 'Scholarship' }));
+      if (r.rating > 0) sub.append(el('span', { className: 'u-rate', textContent: '★ ' + r.rating.toFixed(1) }));
+      const line = el('div', { className: 'p-line' });
+      if ((r.levels || []).length) line.append(el('div', { className: 'p-levels' }, r.levels.map((l) => el('span', { textContent: LEVEL_SHORT[l] || l }))));
+      if (r.matches > 1) line.append(el('span', { className: 'p-match', textContent: '+' + (r.matches - 1) + ' more match your search' }));
+      if (!lastRender.title && r.programs > 1) {
+        const more = el('button', { type: 'button', className: 'p-more', textContent: 'See all ' + r.programs + ' programs' });
+        more.onclick = (e) => { e.stopPropagation(); openDetail(r.id, { major: '', level: '', clicked: r.major, focus: true }); };
+        more.onkeydown = (e) => e.stopPropagation();
+        line.append(more);
+      }
+      const li = el('li', { tabIndex: 0, className: 'r-row' + (isPicked ? ' picked' : '') },
+        el('div', { className: 'u-cell' }, av, el('div', { style: 'min-width:0' }, el('div', { className: 'u-name', textContent: r.name }), sub)),
+        el('div', {}, el('div', { className: 'p-major', textContent: r.major, title: r.major }), line.childElementCount ? line : ''),
+        el('div', { className: 'c-cell' },
+          r.tuition == null ? el('div', { className: 'c-nofee', textContent: 'Fee not listed' })
+            : el('div', { className: 'c-total' }, dash(r.total), el('small', { textContent: ' /yr' })),
+          el('div', { className: 'c-split', textContent: r.tuition == null ? 'Living ' + dash(r.livingMonthly) + '/mo'
+            : 'Tuition ' + dash(r.tuition) + ' · Living ' + dash(r.livingMonthly) + '/mo' })),
+        pickCell(r));
+      li.setAttribute('aria-label', r.name + ', ' + r.major + ', ' + (r.tuition == null ? 'fee not listed' : dash(r.total) + ' per year') + '. Open details');
+      li.style.setProperty('--i', i);
+      const ctx = { major: lastSearch.major, level: lastSearch.level, clicked: r.major };
+      li.onclick = () => openDetail(r.id, ctx);
+      li.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === li) { e.preventDefault(); openDetail(r.id, ctx); } };
+      return li;
+    }
+    // New rows rise in one after another; a re-draw of the same rows (a tick, a pick) stays still.
+    function drawRows(list, pinnedRows) {
+      if (list) { drawList = list; drawPinned = pinnedRows || []; }
+      const pages = Math.max(1, Math.ceil(drawList.length / PAGE));
+      page = Math.min(Math.max(1, page), pages);
+      const body = $('#results');
+      const shown = drawPinned.concat(drawList.slice((page - 1) * PAGE, page * PAGE));
+      const sig = page + '#' + shown.map((r) => r.id + '|' + r.major).join(',');
+      const animate = !REDUCE && sig !== lastSig;
+      lastSig = sig;
+      body.classList.remove('enter');
+      body.textContent = '';
+      shown.forEach((r, i) => body.append(rowFor(r, i)));
+      if (animate) { void body.offsetWidth; body.classList.add('enter'); }
+      drawPager(pages);
+    }
+    function goPage(n) {
+      page = n;
+      drawRows();
+      const top = $('#status').getBoundingClientRect().top + window.scrollY - 88;     // keep the list start in view
+      window.scrollTo({ top, behavior: REDUCE ? 'auto' : 'smooth' });
+    }
+    function drawPager(pages) {
+      const nav = $('#pager');
+      nav.textContent = '';
+      nav.hidden = pages <= 1;
+      if (pages <= 1) return;
+      const btn = (label, n, opts) => {
+        const b = el('button', Object.assign({ type: 'button', textContent: label }, opts || {}));
+        if (n === page && !opts) { b.className = 'on'; b.setAttribute('aria-current', 'page'); } else b.onclick = () => goPage(n);
+        return b;
+      };
+      nav.append(btn('‹ Prev', page - 1, { disabled: page === 1, ariaLabel: 'Previous page' }));
+      // 1 … 4 5 [6] 7 8 … 10
+      const nums = new Set([1, pages, page - 1, page, page + 1]);
+      if (page <= 3) [2, 3, 4].forEach((n) => nums.add(n));
+      if (page >= pages - 2) [pages - 1, pages - 2, pages - 3].forEach((n) => nums.add(n));
+      let prev = 0;
+      [...nums].filter((n) => n >= 1 && n <= pages).sort((x, y) => x - y).forEach((n) => {
+        if (n - prev > 1) nav.append(el('span', { className: 'gap', textContent: '…' }));
+        nav.append(btn(String(n), n));
+        prev = n;
+      });
+      nav.append(btn('Next ›', page + 1, { disabled: page === pages, ariaLabel: 'Next page' }));
+      const from = (page - 1) * PAGE + 1, to = Math.min(page * PAGE, drawList.length);
+      nav.append(el('div', { className: 'info', textContent: 'Showing ' + from + '–' + to + ' of ' + drawList.length }));
+    }
+
+    // ----- compare tray: tick up to 4 rows, then open the comparison page -----
+    const picked = new Map();                       // "universityId|major" -> program row (kept in selection order)
+    const MAX_PICK = 4;
+    let lastRender = null;
+    const PICK_KEY = 'ss_cmp_pick';
+    const savePicked = () => { try { sessionStorage.setItem(PICK_KEY, JSON.stringify([...picked.values()])); } catch (e) { /* storage blocked */ } };
+    const pickMode = new URLSearchParams(location.search).get('pick') === '1';
+    if (pickMode) {
+      try {
+        (JSON.parse(sessionStorage.getItem(PICK_KEY) || '[]') || []).slice(0, MAX_PICK).forEach((r) => {
+          if (r && r.id && r.major) picked.set(r.id + '|' + r.major, r);
+        });
+      } catch (e) { /* ignore */ }
+    }
+    function updateTray(note) {
+      $('#tray').hidden = picked.size === 0;
+      $('#tray-text').textContent = note || (picked.size + ' selected' + (picked.size < 2 ? ' · pick at least 2' : ''));
+      $('#tray-go').disabled = picked.size < 2;
+    }
+    function pickCell(r) {
+      const key = r.id + '|' + r.major;
+      const cb = el('input', { type: 'checkbox', checked: picked.has(key), ariaLabel: 'Compare ' + r.name + ', ' + r.major });
+      cb.onclick = (e) => {
+        e.stopPropagation();
+        if (cb.checked && picked.size >= MAX_PICK) { cb.checked = false; updateTray('You can compare up to ' + MAX_PICK + ' programs'); return; }
+        if (cb.checked) picked.set(key, r); else picked.delete(key);
+        savePicked();
+        if (lastRender) renderResults(lastRender.rows, lastRender.total, lastRender.title);
+        updateTray();
+      };
+      cb.onkeydown = (e) => e.stopPropagation();
+      const tick = el('span', { className: 'tick' }, svgIcon(['M5 12.5l4.5 4.5L19 7.5']));
+      const lab = el('label', { className: 'cmp-pick', title: 'Add ' + r.name + ' to the comparison' }, cb, tick, el('span', { className: 'lbl-t', textContent: 'Compare' }));
+      lab.onclick = (e) => e.stopPropagation();
+      return el('div', { className: 'go-cell' }, lab, el('span', { className: 'go' }, svgIcon(['M9 6l6 6-6 6'])));
+    }
+    $('#tray-go').onclick = () => {
+      const p = new URLSearchParams();
+      picked.forEach((v) => p.append('add', v.id + '|' + v.major));
+      p.set('go', '1');
+      savePicked();
+      location.href = 'compare.html?' + p;
+    };
+    $('#tray-clear').onclick = () => { picked.clear(); savePicked(); if (lastRender) renderResults(lastRender.rows, lastRender.total, lastRender.title); updateTray(); document.querySelectorAll('.cmp-pick input').forEach((c) => { c.checked = false; }); };
+
+    // ----- compare a program from the detail popup -----
+    let cmp = null;
+    async function openCompare(spec) {
+      $('#cmp-overlay').hidden = false;
+      if (!cmp) cmp = ScholarCompare.mount($('#cmp-mount'), { updateUrl: false, stickyTop: 0, background: '#fff', fromSearch: false });
+      await cmp.setSlots([spec]);
+    }
+    const closeCompare = () => { $('#cmp-overlay').hidden = true; };
+    $('#cmp-close').onclick = closeCompare;
+    $('#cmp-overlay').addEventListener('click', (e) => { if (e.target.id === 'cmp-overlay') closeCompare(); });
+
+    // ----- admin: edit or delete a program -----
+    let editCtx = null;
+    function openEdit(uni, p) {
+      editCtx = { uniId: uni.id, id: p.id };
+      $('#edit-sub').textContent = uni.name;
+      $('#e-major').value = p.major;
+      const sel = $('#e-level');
+      sel.textContent = '';
+      const levels = ['Bachelor', 'Master', 'Doctorate'];
+      if (!levels.includes(p.level)) levels.push(p.level);        // keep an old non-standard value selectable
+      levels.forEach((l) => sel.append(el('option', { value: l, textContent: l, selected: l === p.level })));
+      $('#e-tuition').value = p.tuition == null ? '' : p.tuition;
+      $('#e-gpa').value = p.minGpa === null ? '' : p.minGpa;
+      $('#e-ielts').value = p.minIelts === null ? '' : p.minIelts;
+      $('#edit-msg').textContent = '';
+      $('#edit-overlay').hidden = false;
+      $('#e-major').focus();
+    }
+    const closeEdit = () => { $('#edit-overlay').hidden = true; };
+    $('#edit-close').onclick = closeEdit;
+    $('#edit-overlay').addEventListener('click', (e) => { if (e.target.id === 'edit-overlay') closeEdit(); });
+    async function sendProgram(path, body) {
+      const { data } = await api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: editCtx.id, ...body }) }).catch(() => ({ data: {} }));
+      if (!data.ok) { $('#edit-msg').textContent = data.error || 'Could not save. Is the server running?'; return; }
+      closeEdit();
+      openDetail(editCtx.uniId);                                   // reload the popup with the new values
+    }
+    $('#e-save').onclick = () => sendProgram('/api/admin/program/update', {
+      major: $('#e-major').value, level: $('#e-level').value, tuition: $('#e-tuition').value, minGpa: $('#e-gpa').value, minIelts: $('#e-ielts').value });
+    $('#e-del').onclick = () => { if (window.confirm('Delete this program? This cannot be undone.')) sendProgram('/api/admin/program/delete', {}); };
+
+    // ----- consult: start a chat about one program -----
+    let consultCtx = null;
+    function openConsult(uni, prog) {
+      consultCtx = { universityId: uni.id, programId: prog.id };
+      $('#consult-topic').textContent = prog.line + ' · ' + uni.name;
+      $('#consult-text').value = ''; $('#consult-err').textContent = '';
+      $('#consult-overlay').hidden = false;
+      $('#consult-text').focus();
+    }
+    const closeConsult = () => { $('#consult-overlay').hidden = true; };
+    $('#consult-close').onclick = closeConsult;
+    $('#consult-overlay').addEventListener('click', (e) => { if (e.target.id === 'consult-overlay') closeConsult(); });
+    $('#consult-go').onclick = async () => {
+      const message = $('#consult-text').value.trim();
+      if (!message) { $('#consult-err').textContent = 'Please write your question first.'; return; }
+      const btn = $('#consult-go');
+      btn.disabled = true;
+      const { data } = await api('/api/consult/start', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...consultCtx, message, shareProfile: $('#consult-share').checked }) }).catch(() => ({ data: {} }));
+      btn.disabled = false;
+      if (!data.ok) { $('#consult-err').textContent = data.error || 'Could not start the chat. Is the server running?'; return; }
+      location.href = 'chat.html?session=' + data.id;
+    };
+
     // ----- detail panel -----
-    async function openDetail(id) {
+    // cost line of one program; a program without a listed fee links to its official course / fee pages instead
+    function costLine(p) {
+      const line = el('small', { className: 'prog-cost', textContent: p.tuition == null
+        ? 'Tuition not listed · Living ≈ ' + money(p.livingMonthly) + '/mo'
+        : 'Tuition ' + money(p.tuition) + '/yr · Living ≈ ' + money(p.livingMonthly) + '/mo · Total ≈ ' + money(p.total) + '/yr' });
+      const link = (url, label) => { if (/^https?:\/\//i.test(url || '')) line.append(el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: label })); };
+      link(p.feeUrl, 'Fees ↗'); link(p.courseUrl, 'Course page ↗');
+      return line;
+    }
+
+    // One row of the program list (Save / Consult / Compare for students, Edit / Compare for admins)
+    function programRow(u, p, saved, focus) {
+      const b = el('button', { type: 'button', className: 'prog-btn', textContent: 'Compare', title: 'Compare this program with another university or program' });
+      b.onclick = () => openCompare({ uid: u.id, pid: p.id });
+      const c = el('button', { type: 'button', className: 'prog-btn solid', textContent: 'Consult', title: 'Chat with a consultant about this program' });
+      c.onclick = () => openConsult(u, p);
+      const sv = el('button', { type: 'button', className: 'prog-btn', textContent: saved.has(p.id) ? 'Saved ✓' : 'Save', title: 'Add to my applications' });
+      sv.onclick = async () => {
+        if (saved.has(p.id)) { location.href = 'tracker.html'; return; }
+        const { data: r } = await api('/api/tracker/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ programId: p.id }) }).catch(() => ({ data: {} }));
+        if (r.ok) { saved.add(p.id); sv.textContent = 'Saved ✓'; }
+      };
+      const ed = el('button', { type: 'button', className: 'prog-btn solid', textContent: 'Edit', title: 'Edit this program' });
+      ed.onclick = () => openEdit(u, p);
+      return el('li', { className: focus ? 'focus' : '' }, el('span', {}, p.line,
+        costLine(p)),
+        el('span', { className: 'prog-actions' }, ...(viewerRole === 'admin' ? [ed, b] : viewerRole === 'consultant' ? [b] : [sv, c, b])));
+    }
+
+    // Programs of one university. If the student searched for a major, show only the matching programs
+    // (with a link to see all); if they searched by university only, show every program in a tidy, filterable list.
+    function programSection(u, programs, saved, ctx) {
+      const wrap = el('div', {});
+      const needle = (ctx.major || '').trim().toLowerCase();
+      const matches = (p) => p.major.toLowerCase().includes(needle) && (!ctx.level || p.level === ctx.level);
+      const narrowed = !!needle && programs.some(matches);
+      const st = { all: !narrowed, q: '', level: '', more: false };
+
+      function draw() {
+        wrap.textContent = '';
+        const list = st.all ? programs : programs.filter(matches);
+        const head = el('div', { className: 'prog-head' });
+        if (narrowed) {
+          const sw = el('button', { type: 'button', className: 'prog-link', textContent: st.all ? 'Show only matching programs' : 'Show all ' + programs.length + ' programs' });
+          sw.onclick = () => { st.all = !st.all; st.more = false; st.q = ''; st.level = ''; draw(); };
+          head.append(el('span', { textContent: st.all ? 'All ' + programs.length + ' programs'
+            : list.length + ' program' + (list.length === 1 ? '' : 's') + ' matching “' + ctx.major + '”' + (ctx.level ? ' · ' + ctx.level : '') }), sw);
+        } else {
+          head.append(el('span', { textContent: programs.length + ' program' + (programs.length === 1 ? '' : 's') }));
+        }
+        wrap.append(head);
+
+        const listBox = el('div', {});
+        if (st.all && programs.length > 8) {
+          const q = el('input', { type: 'text', className: 'prog-q', placeholder: 'Filter programs…', value: st.q, ariaLabel: 'Filter programs' });
+          q.oninput = () => { st.q = q.value.trim().toLowerCase(); st.more = false; drawList(); };
+          const tools = el('div', { className: 'prog-tools' }, q);
+          const levels = [...new Set(programs.map((p) => p.level))];
+          if (levels.length > 1) ['', ...levels].forEach((lv) => {
+            const chip = el('button', { type: 'button', className: 'prog-chip' + (st.level === lv ? ' on' : ''), textContent: lv || 'All levels' });
+            chip.onclick = () => { st.level = lv; st.more = false; draw(); };
+            tools.append(chip);
+          });
+          wrap.append(tools);
+        }
+        wrap.append(listBox);
+
+        function drawList() {
+          listBox.textContent = '';
+          let rows = list.filter((p) => (!st.level || p.level === st.level) && (!st.q || p.line.toLowerCase().includes(st.q)));
+          const pickedRow = (p) => !!ctx.clicked && p.major === ctx.clicked;      // the row the student clicked goes first
+          rows = [...rows.filter(pickedRow), ...rows.filter((p) => !pickedRow(p))];
+          if (!rows.length) { listBox.append(el('p', { className: 'meta', textContent: 'No programs match.' })); return; }
+          const shown = st.more ? rows : rows.slice(0, 10);
+          listBox.append(el('ul', { className: 'prog-list' }, shown.map((p) => programRow(u, p, saved, st.all && pickedRow(p)))));
+          if (rows.length > shown.length) {
+            const more = el('button', { type: 'button', className: 'prog-link', textContent: 'Show ' + (rows.length - shown.length) + ' more' });
+            more.onclick = () => { st.more = true; drawList(); };
+            listBox.append(more);
+          }
+        }
+        drawList();
+      }
+      draw();
+      return wrap;
+    }
+
+    async function openDetail(id, ctx) {
+      if (ctx) lastDetailCtx = ctx;
       const { data } = await api('/api/university?id=' + encodeURIComponent(id)).catch(() => ({ data: {} }));
       if (!data.ok) { showStatus(data.error || 'Could not load that university.', true); return; }
       const u = data.university;
@@ -208,12 +1433,14 @@
       body.append(el('p', { className: 'meta', textContent: [u.city, u.country].filter(Boolean).join(', ') + (u.partner ? '  ·  Partner university' : '') }));
       if (u.description) body.append(el('p', { textContent: u.description }));
       if (/^https?:\/\//i.test(u.website)) {      // only http(s) links: never render javascript: URLs from the DB
-        body.append(el('p', {}, el('a', { href: u.website, target: '_blank', rel: 'noopener noreferrer', textContent: 'Official website' })));
+        body.append(el('p', {}, el('a', { href: u.website, target: '_blank', rel: 'noopener noreferrer', textContent: 'Official website ↗' })));
       }
-      body.append(el('p', { className: 'meta', textContent: 'Estimated living cost: ' + money(u.living) + '/yr  ·  ' +
+      body.append(el('p', { className: 'meta', textContent: 'Estimated living cost: ' + money(u.living / 12) + '/month (' + money(u.living) + '/year)  ·  ' +
         (u.reviewCount ? u.rating.toFixed(1) + ' / 5 (' + u.reviewCount + ' reviews)' : 'no reviews yet') }));
 
-      body.append(el('h3', { textContent: 'Programs' }), el('ul', {}, data.programs.map((p) => el('li', { textContent: p }))));
+      const saved = new Set(data.saved || []);
+      const progHead = el('h3', { textContent: 'Programs' });
+      body.append(progHead, programSection(u, data.programs, saved, lastDetailCtx));
       body.append(el('h3', { textContent: 'Scholarships' }));
       body.append(data.scholarships.length ? el('ul', {}, data.scholarships.map((s) => el('li', { textContent: s }))) : el('p', { className: 'meta', textContent: 'None listed.' }));
       if (u.admissionNotes) body.append(el('h3', { textContent: 'Admission notes' }), el('p', { textContent: u.admissionNotes }));
@@ -222,16 +1449,28 @@
       if (!data.reviews.length) body.append(el('p', { className: 'meta', textContent: 'No reviews yet. Be the first!' }));
       data.reviews.forEach((r) => body.append(el('div', { className: 'review' },
         el('span', { className: 'stars', textContent: '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) }), ' ',
-        el('small', { textContent: r.author + ' · ' + r.date }),
+        el('small', { textContent: r.author + ' · ' + r.date }), r.verified ? el('span', { className: 'verified', textContent: '✓ Admitted student' }) : '',
         el('div', { textContent: r.comment }))));
 
-      body.append(reviewForm(u.id));
+      if (data.reviewAccess === 'verified') body.append(reviewForm(u.id));
+      else if (data.reviewAccess === 'pending') body.append(el('div', { className: 'review-lock', textContent: 'Your acceptance letter is waiting for admin verification. You can write a review once it is verified.' }));
+      else if (data.reviewAccess === 'none') body.append(el('div', { className: 'review-lock' }, 'Only students admitted to this university can write a review. Got accepted? Set the program to Accepted in ',
+        el('a', { href: 'tracker.html', textContent: 'My applications' }), ' and upload your acceptance letter.'));
       $('#overlay').hidden = false;
+      $('#detail').setAttribute('aria-label', u.name);
+      if (ctx && ctx.focus) requestAnimationFrame(() => progHead.scrollIntoView({ block: 'start' }));
+      if (ctx && ctx.review) requestAnimationFrame(() => {
+        const target = body.querySelector('#review-form, .review-lock');
+        if (!target) return;
+        target.scrollIntoView({ block: 'center' });
+        const first = target.querySelector('select');
+        if (first) first.focus({ preventScroll: true });
+      });
     }
 
     function reviewForm(universityId) {
-      const rating = el('select', {}, [5, 4, 3, 2, 1].map((n) => el('option', { value: n, textContent: n + ' – ' + ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'][n] })));
-      const comment = el('textarea', { rows: 3, maxLength: 1000, placeholder: 'Share your thoughts (optional)' });
+      const rating = el('select', { ariaLabel: 'Rating' }, [5, 4, 3, 2, 1].map((n) => el('option', { value: n, textContent: n + ' – ' + ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'][n] })));
+      const comment = el('textarea', { rows: 3, maxLength: 1000, placeholder: 'Share your thoughts (optional)', ariaLabel: 'Your review' });
       const msg = el('div', { className: 'meta' });
       const btn = el('button', { className: 'btn', type: 'submit', textContent: 'Submit review' });
       const f = el('form', { id: 'review-form' }, el('h3', { textContent: 'Write or update your review' }), rating, comment, btn, msg);
@@ -250,7 +1489,7 @@
     const closeDetail = () => { $('#overlay').hidden = true; };
     $('#close').onclick = closeDetail;
     $('#overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay') closeDetail(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#edit-overlay').hidden) closeEdit(); else if (!$('#consult-overlay').hidden) closeConsult(); else if (!$('#cmp-overlay').hidden) closeCompare(); else closeDetail(); } });
 
     init();
   </script>
